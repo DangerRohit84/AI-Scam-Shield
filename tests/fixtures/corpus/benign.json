@@ -1,0 +1,90 @@
+[
+  {
+    "id": "benign-01-appointment",
+    "category": "benign",
+    "kind": "message",
+    "text": "Hi Rohit, your appointment with Dr. Mehta is on Tuesday at 10:30 AM. Please arrive ten minutes early and bring a photo ID. Reply STOP to opt out.",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  },
+  {
+    "id": "benign-02-statement",
+    "category": "benign",
+    "kind": "message",
+    "text": "Your monthly account statement for July is ready. Sign in to the official app to view it. No action is needed.",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  },
+  {
+    "id": "benign-03-delivery",
+    "category": "benign",
+    "kind": "message",
+    "text": "Your parcel is out for delivery today between 2 and 4 PM. No payment is needed at the door.",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  },
+  {
+    "id": "benign-04-team-lunch",
+    "category": "benign",
+    "kind": "message",
+    "text": "Team lunch is moved to Friday at 1 PM in the cafeteria. Let me know if you can make it.",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  },
+  {
+    "id": "benign-05-job-application",
+    "category": "benign",
+    "kind": "message",
+    "text": "Thank you for your job application. Our team will review it and contact you next week with an update.",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  },
+  {
+    "id": "benign-06-legitimate-otp",
+    "category": "benign",
+    "kind": "message",
+    "text": "Your one-time password is 482913. It expires in 10 minutes. Do not share this code with anyone. - Example Bank",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  },
+  {
+    "id": "benign-07-official-email",
+    "category": "benign",
+    "kind": "email",
+    "text": "From: \"HDFC Bank\" <statements@hdfcbank.com>\nSubject: Your account statement is ready\n\nSign in to the official app to view your statement. No action is needed.",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  },
+  {
+    "id": "benign-08-receipt",
+    "category": "benign",
+    "kind": "message",
+    "text": "Payment received. Order A1234. Total: Rs 499. Paid by card ending 4242. Thank you for shopping with Example Store.",
+    "expected": {
+      "minScore": 0,
+      "maxScore": 29,
+      "requiredSignalIds": []
+    }
+  }
+]

@@ -1,0 +1,125 @@
+[
+  {
+    "id": "url-01-hdfc-lookalike",
+    "category": "url",
+    "kind": "url",
+    "url": "http://hdfc-secure.example.com/login",
+    "expected": {
+      "minScore": 30,
+      "maxScore": 59,
+      "requiredSignalIds": [
+        "url.lookalike_domain",
+        "url.http_not_https",
+        "impersonation.brand_link_mismatch"
+      ]
+    }
+  },
+  {
+    "id": "url-02-sbi-kyc",
+    "category": "url",
+    "kind": "url",
+    "url": "http://sbi-kyc.example.com/verify",
+    "expected": {
+      "minScore": 30,
+      "maxScore": 59,
+      "requiredSignalIds": [
+        "url.lookalike_domain",
+        "url.http_not_https",
+        "impersonation.brand_link_mismatch"
+      ]
+    }
+  },
+  {
+    "id": "url-03-ip-port",
+    "category": "url",
+    "kind": "url",
+    "url": "http://192.0.2.10:8080/login",
+    "expected": {
+      "minScore": 30,
+      "maxScore": 59,
+      "requiredSignalIds": [
+        "url.ip_literal",
+        "url.nonstandard_port",
+        "url.http_not_https"
+      ]
+    }
+  },
+  {
+    "id": "url-04-userinfo",
+    "category": "url",
+    "kind": "url",
+    "url": "http://user:pass@192.0.2.10:8080/claim",
+    "expected": {
+      "minScore": 30,
+      "maxScore": 59,
+      "requiredSignalIds": [
+        "url.userinfo",
+        "url.ip_literal",
+        "url.nonstandard_port",
+        "url.http_not_https"
+      ]
+    }
+  },
+  {
+    "id": "url-05-shortener-port",
+    "category": "url",
+    "kind": "url",
+    "url": "http://bit.ly:8080/verify-account",
+    "expected": {
+      "minScore": 30,
+      "maxScore": 59,
+      "requiredSignalIds": [
+        "url.shortener",
+        "url.nonstandard_port",
+        "url.http_not_https"
+      ]
+    }
+  },
+  {
+    "id": "url-06-reserved-tld",
+    "category": "url",
+    "kind": "url",
+    "url": "http://secure-hdfc.example.xyz/kyc",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "url.lookalike_domain",
+        "url.reserved_tld",
+        "url.http_not_https",
+        "impersonation.brand_link_mismatch"
+      ]
+    }
+  },
+  {
+    "id": "url-07-punycode",
+    "category": "url",
+    "kind": "url",
+    "url": "http://xn--pypal-4ve.example.com:8443/login",
+    "expected": {
+      "minScore": 30,
+      "maxScore": 59,
+      "requiredSignalIds": [
+        "url.punycode_host",
+        "url.nonstandard_port",
+        "url.http_not_https"
+      ]
+    }
+  },
+  {
+    "id": "url-08-amazon-port",
+    "category": "url",
+    "kind": "url",
+    "url": "http://amazon-offer.example.com:8080/deal",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "url.lookalike_domain",
+        "url.nonstandard_port",
+        "url.http_not_https",
+        "impersonation.brand_link_mismatch"
+      ]
+    }
+  }
+]

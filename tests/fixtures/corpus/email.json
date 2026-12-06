@@ -1,0 +1,150 @@
+[
+  {
+    "id": "email-01-hdfc-bank",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"HDFC Bank Support\" <alerts@hdfc-secure.example.com>\nReply-To: help@secure-mail.example.net\nSubject: Account will be suspended within 24 hours\n\nDear customer,\nShare your OTP and pay the processing fee to reactivate your account.\nhttp://hdfcbank-login.example.com/verify\nDo not tell anyone.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "impersonation.reply_to_mismatch",
+        "credential.otp_request",
+        "credential.verify_account",
+        "financial.upfront_fee",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "email-02-sbi-details",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"State Bank of India\" <alerts@sbi-alerts.example.com>\nReply-To: support@sbi-help.example.net\nSubject: Your account will be suspended within 24 hours\n\nEnter your OTP and card details at http://sbi-secure.example.com. Pay the processing fee.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "impersonation.reply_to_mismatch",
+        "urgency.suspension_threat",
+        "credential.otp_request",
+        "credential.card_details",
+        "financial.upfront_fee"
+      ]
+    }
+  },
+  {
+    "id": "email-03-icici-final-warning",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"ICICI Bank\" <security@icicibank-secure.example.com>\nReply-To: help@mail.example.org\nSubject: Final warning: access will be revoked\n\nShare the OTP and enter your password at http://icici-login.example.com. Do not tell anyone.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "impersonation.reply_to_mismatch",
+        "urgency.final_warning",
+        "urgency.suspension_threat",
+        "credential.otp_request",
+        "credential.password_request",
+        "tactic.secrecy"
+      ]
+    }
+  },
+  {
+    "id": "email-04-amazon-billing",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"Amazon Support\" <alerts@amazon-billing.example.com>\nSubject: Your account is suspended\n\nConfirm your password and card number at http://amazon-billing.example.com. Pay the delivery fee.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "urgency.suspension_threat",
+        "credential.password_request",
+        "credential.card_details",
+        "financial.toll_or_courier_fee",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "email-05-paytm-kyc",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"Paytm KYC\" <kyc@paytm-verify.example.com>\nReply-To: help@secure-mail.example.org\nSubject: Urgent action required\n\nSend the OTP and confirm your identity at http://paytm-kyc.example.com. Pay the activation fee to reactivate your account.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "impersonation.reply_to_mismatch",
+        "urgency.final_warning",
+        "credential.otp_request",
+        "credential.verify_account",
+        "financial.upfront_fee",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "email-06-phonepe-prize",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"PhonePe Rewards\" <rewards@phonepe-offer.example.com>\nReply-To: help@secure-mail.example.org\nSubject: You have won a prize\n\nClaim your prize by paying the processing fee. Share the OTP at http://phonepe-reward.example.com.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "impersonation.reply_to_mismatch",
+        "financial.prize_claim",
+        "financial.upfront_fee",
+        "credential.otp_request",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "email-07-irctc-refund",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"IRCTC Support\" <alerts@irctc-ticket.example.com>\nSubject: Account will be blocked\n\nShare the OTP and pay the processing fee at http://irctc-refund.example.com. Keep this confidential.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "urgency.suspension_threat",
+        "credential.otp_request",
+        "financial.upfront_fee",
+        "url.lookalike_domain",
+        "tactic.secrecy"
+      ]
+    }
+  },
+  {
+    "id": "email-08-freemail-hdfc",
+    "category": "email",
+    "kind": "email",
+    "text": "From: \"HDFC Bank Customer Care\" <hdfcbank.support@gmail.com>\nReply-To: help@hdfcbank-help.example.net\nSubject: Account will be deactivated within 48 hours\n\nProvide your OTP and aadhaar number at http://hdfc-kyc.example.com. Pay the registration fee.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.freemail_corporate_claim",
+        "impersonation.brand_link_mismatch",
+        "impersonation.reply_to_mismatch",
+        "urgency.suspension_threat",
+        "urgency.deadline_threat",
+        "credential.otp_request",
+        "credential.identity_documents",
+        "financial.upfront_fee"
+      ]
+    }
+  }
+]

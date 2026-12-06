@@ -1,0 +1,145 @@
+[
+  {
+    "id": "offer-01-iphone-prize",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Congratulations! You have won a free iPhone and 1 crore prize. Pay the processing fee to claim your prize within 24 hours. Guaranteed job with high salary guaranteed. Join our trading group. Only today! http://paytm-offer.example.com/claim",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "offer.pay_to_claim",
+        "offer.unrealistic_reward",
+        "offer.guaranteed_job_high_pay",
+        "offer.unsolicited_investment",
+        "financial.upfront_fee",
+        "financial.prize_claim"
+      ]
+    }
+  },
+  {
+    "id": "offer-02-job-guarantee",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Congratulations! You are selected for a guaranteed job with high salary guaranteed. No interview required. Earn 50000 per day from home daily. Guaranteed income. Pay the registration fee to confirm your slot. Only 3 left!",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "offer.guaranteed_job_high_pay",
+        "offer.unrealistic_reward",
+        "financial.upfront_fee",
+        "financial.guaranteed_returns",
+        "tactic.scarcity"
+      ]
+    }
+  },
+  {
+    "id": "offer-03-lottery-fee",
+    "category": "offer",
+    "kind": "offer",
+    "text": "You have won a 1 crore prize in the lottery. Pay the processing fee to claim your prize. Send your OTP to release the winnings. Limited time!",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "financial.prize_claim",
+        "offer.pay_to_claim",
+        "financial.upfront_fee",
+        "credential.otp_request",
+        "offer.unrealistic_reward",
+        "tactic.scarcity"
+      ]
+    }
+  },
+  {
+    "id": "offer-04-work-from-home",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Work from home and earn lakhs. Guaranteed job, direct joining, no experience required. Guaranteed income. Pay the security deposit to start. Join our trading group for stock tips. Hurry!",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "offer.unrealistic_reward",
+        "offer.guaranteed_job_high_pay",
+        "offer.unsolicited_investment",
+        "financial.guaranteed_returns",
+        "financial.upfront_fee",
+        "tactic.scarcity"
+      ]
+    }
+  },
+  {
+    "id": "offer-05-refund-clearance",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Income Tax Department: tax refund pending. Pay the clearance fee to release your refund and share your card details. This is your final notice. http://incometax-refund.example.com",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "financial.refund_lure",
+        "financial.upfront_fee",
+        "credential.card_details",
+        "urgency.final_warning",
+        "url.lookalike_domain",
+        "impersonation.brand_link_mismatch"
+      ]
+    }
+  },
+  {
+    "id": "offer-06-free-laptop",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Exclusive offer for you! Get a free laptop and a mega discount. Pay the registration fee to claim. Guaranteed returns. Only today, limited slots.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "offer.unrealistic_reward",
+        "offer.pay_to_claim",
+        "offer.implausible_discount",
+        "financial.upfront_fee",
+        "financial.guaranteed_returns",
+        "tactic.scarcity"
+      ]
+    }
+  },
+  {
+    "id": "offer-07-hinglish-prize",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Aapne jeeta 1 crore prize. Paise do prize lo. Processing fee bhejo. OTP bhej do. Guaranteed naukri, job pakki. Kisi ko mat batao.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "financial.prize_claim",
+        "offer.pay_to_claim",
+        "financial.upfront_fee",
+        "offer.guaranteed_job_high_pay",
+        "credential.otp_request",
+        "tactic.secrecy"
+      ]
+    }
+  },
+  {
+    "id": "offer-08-shipping-fee",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Congratulations! You won a free iPhone. Send the OTP. Pay the processing fee to claim your prize and pay the shipping fee. Guaranteed job with high salary guaranteed. Only 3 left.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "financial.prize_claim",
+        "offer.pay_to_claim",
+        "financial.upfront_fee",
+        "financial.toll_or_courier_fee",
+        "offer.guaranteed_job_high_pay",
+        "credential.otp_request"
+      ]
+    }
+  }
+]

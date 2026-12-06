@@ -1,0 +1,143 @@
+[
+  {
+    "id": "phishing-01-hdfc-otp",
+    "category": "phishing",
+    "kind": "message",
+    "text": "Your HDFC Bank account will be suspended within 24 hours. Share your OTP and pay the processing fee at http://hdfc-verify.example.com/login. Keep this confidential.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "credential.otp_request",
+        "urgency.suspension_threat",
+        "urgency.deadline_threat",
+        "financial.upfront_fee",
+        "url.lookalike_domain",
+        "impersonation.brand_link_mismatch",
+        "tactic.secrecy"
+      ]
+    }
+  },
+  {
+    "id": "phishing-02-sbi-kyc",
+    "category": "phishing",
+    "kind": "message",
+    "text": "SBI: Your account will be blocked. Share the OTP to verify your account at http://sbi-kyc.example.com. Do not tell anyone.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "credential.otp_request",
+        "credential.verify_account",
+        "urgency.suspension_threat",
+        "url.lookalike_domain",
+        "impersonation.brand_link_mismatch",
+        "tactic.secrecy"
+      ]
+    }
+  },
+  {
+    "id": "phishing-03-amazon-card",
+    "category": "phishing",
+    "kind": "message",
+    "text": "Amazon security alert: Your account is suspended. Confirm your password and card number at http://amazon-support.example.com. Pay the delivery fee today.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "credential.password_request",
+        "credential.card_details",
+        "urgency.suspension_threat",
+        "financial.toll_or_courier_fee",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "phishing-04-paytm-frozen",
+    "category": "phishing",
+    "kind": "message",
+    "text": "Your Paytm account will be frozen. Send the OTP and enter your card details at http://paytm-kyc.example.com. Urgent action required.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "credential.otp_request",
+        "credential.card_details",
+        "urgency.suspension_threat",
+        "url.lookalike_domain",
+        "impersonation.brand_link_mismatch"
+      ]
+    }
+  },
+  {
+    "id": "phishing-05-icici-revoke",
+    "category": "phishing",
+    "kind": "message",
+    "text": "ICICI Bank: verify your identity within 48 hours or access will be revoked. Provide the OTP at http://icici-secure.example.com. Pay the activation fee.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "credential.otp_request",
+        "credential.verify_account",
+        "urgency.deadline_threat",
+        "urgency.suspension_threat",
+        "financial.upfront_fee",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "phishing-06-tax-refund",
+    "category": "phishing",
+    "kind": "message",
+    "text": "Income Tax Department: Your tax refund is pending. Pay the clearance fee and share your OTP at http://incometax-refund.example.com. This is your final notice.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "financial.refund_lure",
+        "financial.upfront_fee",
+        "credential.otp_request",
+        "impersonation.authority_claim",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "phishing-07-phonepe-cashback",
+    "category": "phishing",
+    "kind": "message",
+    "text": "PhonePe: share the code to receive your cashback. Your account will be deactivated within 2 hours at http://phonepe-reward.example.com/login.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "credential.otp_request",
+        "urgency.suspension_threat",
+        "urgency.deadline_threat",
+        "url.lookalike_domain",
+        "impersonation.brand_link_mismatch"
+      ]
+    }
+  },
+  {
+    "id": "phishing-08-hinglish-hdfc",
+    "category": "phishing",
+    "kind": "message",
+    "text": "HDFC account block ho jayega. OTP bhej do aur processing fee bhejo: http://hdfc-kyc.example.com. Kisi ko mat batao.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "credential.otp_request",
+        "urgency.suspension_threat",
+        "financial.upfront_fee",
+        "url.lookalike_domain",
+        "impersonation.brand_link_mismatch",
+        "tactic.secrecy"
+      ]
+    }
+  }
+]

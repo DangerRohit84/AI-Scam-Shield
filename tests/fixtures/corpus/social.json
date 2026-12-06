@@ -1,0 +1,145 @@
+[
+  {
+    "id": "social-01-digital-arrest-cbi",
+    "category": "social",
+    "kind": "message",
+    "text": "An officer from the CBI cyber crime branch has issued an arrest warrant. This is a digital arrest. Keep this confidential and do not tell anyone. You will be arrested within 24 hours unless you pay the processing fee. Legal action will be taken. http://cbi-verify.example.com",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.digital_arrest",
+        "impersonation.authority_claim",
+        "tactic.secrecy",
+        "tactic.legal_threat",
+        "urgency.deadline_threat",
+        "financial.upfront_fee"
+      ]
+    }
+  },
+  {
+    "id": "social-02-digital-arrest-payment",
+    "category": "social",
+    "kind": "message",
+    "text": "This is a digital arrest order from the CBI. You are under arrest for money laundering. Do not tell anyone. Immediate action required: pay the clearance fee. http://cbi-payment.example.com",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.digital_arrest",
+        "tactic.secrecy",
+        "urgency.final_warning",
+        "financial.upfront_fee"
+      ]
+    }
+  },
+  {
+    "id": "social-03-sbi-police",
+    "category": "social",
+    "kind": "message",
+    "text": "SBI officer here: your account will be suspended within 24 hours and a police case has been registered. Share your OTP to clear your name. Pay the processing fee. Keep this confidential. http://sbi-police.example.com",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.brand_link_mismatch",
+        "urgency.suspension_threat",
+        "urgency.deadline_threat",
+        "credential.otp_request",
+        "financial.upfront_fee",
+        "tactic.secrecy",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "social-04-digital-arrest-deposit",
+    "category": "social",
+    "kind": "message",
+    "text": "You are under digital arrest by the cyber crime branch. Do not tell anyone or you will be arrested. Pay the security deposit to avoid legal action. Call now.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.digital_arrest",
+        "impersonation.authority_claim",
+        "tactic.secrecy",
+        "tactic.legal_threat",
+        "financial.upfront_fee",
+        "urgency.act_now"
+      ]
+    }
+  },
+  {
+    "id": "social-05-tax-warrant",
+    "category": "social",
+    "kind": "message",
+    "text": "Income Tax Department notice: a non-bailable warrant has been issued. Share your Aadhaar number. Share your OTP to verify. Pay the penalty of 50,000. Do not discuss this. http://incometax-warrant.example.com",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.authority_claim",
+        "impersonation.digital_arrest",
+        "credential.identity_documents",
+        "credential.otp_request",
+        "tactic.secrecy",
+        "tactic.legal_threat",
+        "url.lookalike_domain"
+      ]
+    }
+  },
+  {
+    "id": "social-06-police-arrest",
+    "category": "social",
+    "kind": "message",
+    "text": "A police officer says you are under arrest. Act immediately and pay the release fee. Keep this between us. Otherwise legal action will be taken.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.digital_arrest",
+        "tactic.secrecy",
+        "tactic.legal_threat",
+        "financial.upfront_fee",
+        "urgency.act_now"
+      ]
+    }
+  },
+  {
+    "id": "social-07-digital-arrest-password",
+    "category": "social",
+    "kind": "message",
+    "text": "CBI digital arrest: send your password. Send your OTP. Pay the processing fee within 48 hours. Do not tell anyone. http://cbi-verify.example.com",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.digital_arrest",
+        "credential.password_request",
+        "credential.otp_request",
+        "financial.upfront_fee",
+        "urgency.deadline_threat",
+        "tactic.secrecy"
+      ]
+    }
+  },
+  {
+    "id": "social-08-hinglish-digital-arrest",
+    "category": "social",
+    "kind": "message",
+    "text": "Police se call hai. Aap digital arrest mein ho. OTP bhej do aur paisa jama karo. Kisi ko mat batao warna legal action lenge.",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "impersonation.digital_arrest",
+        "impersonation.authority_claim",
+        "credential.otp_request",
+        "financial.upfront_fee",
+        "tactic.secrecy",
+        "tactic.legal_threat"
+      ]
+    }
+  }
+]
