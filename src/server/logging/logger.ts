@@ -1,11 +1,9 @@
 import "server-only";
 
 import type { LogLevel } from "../env";
+import { sanitizeLogContext } from "./redact";
 
-export type LogFields = Record<
-  string,
-  string | number | boolean | null | undefined
->;
+export type LogFields = Record<string, unknown>;
 
 export type Logger = {
   debug(event: string, fields?: LogFields): void;
@@ -37,12 +35,9 @@ function safeString(value: string): string {
 
 function safeFields(fields: LogFields | undefined): Record<string, unknown> {
   const output: Record<string, unknown> = {};
+  const sanitized = sanitizeLogContext(fields ?? {});
 
-  if (fields === undefined) {
-    return output;
-  }
-
-  for (const [key, value] of Object.entries(fields)) {
+  for (const [key, value] of Object.entries(sanitized)) {
     if (value === undefined) {
       continue;
     }

@@ -6,6 +6,10 @@ import { PrivacyBadge } from "@/components/ui/PrivacyBadge";
 import { SkipLink } from "@/components/ui/SkipLink";
 import "./globals.css";
 
+// Per-request rendering is required for the nonce-based CSP: prerendered HTML
+// cannot carry the request nonce, and scripts without it are blocked.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: {
     default: "AI Scam Shield",

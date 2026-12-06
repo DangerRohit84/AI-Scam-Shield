@@ -1,7 +1,13 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://127.0.0.1:3000/"],
+      "url": [
+        "http://127.0.0.1:3000/",
+        "http://127.0.0.1:3000/prevention",
+        "http://127.0.0.1:3000/library",
+        "http://127.0.0.1:3000/quiz",
+        "http://127.0.0.1:3000/about"
+      ],
       "startServerCommand": "npm run start",
       "startServerReadyPattern": "Ready",
       "numberOfRuns": 1
