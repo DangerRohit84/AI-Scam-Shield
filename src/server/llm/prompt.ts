@@ -1,4 +1,8 @@
 import type { CanonicalAssessment } from "../../domain/analysis/canonical";
+import {
+  MAX_ACTIONS,
+  MAX_VERIFICATION_STEPS,
+} from "../../domain/constants";
 import type { Evidence } from "../../domain/schemas/result";
 import type { DeterministicSnapshot } from "./types";
 
@@ -50,6 +54,21 @@ type PromptSignal = {
   tacticIds: string[];
 };
 
+type PromptAction = {
+  id: string;
+  priority: number;
+  kind: string;
+  title: string;
+  detail: string;
+};
+
+type PromptVerificationStep = {
+  id: string;
+  title: string;
+  detail: string;
+  safetyNote?: string;
+};
+
 type PromptSnapshot = {
   basedOnResultHash: string;
   score: number;
@@ -59,6 +78,11 @@ type PromptSnapshot = {
   summary: string;
   signals: PromptSignal[];
   tactics: Array<{ id: string; label: string; description: string }>;
+  // AC-AI-3 lists actions, verification, and disclaimer but not report links:
+  // curated destinations are rendered statically and never sent to the model.
+  actions: PromptAction[];
+  verificationSteps: PromptVerificationStep[];
+  disclaimer: string;
   scamTypeHints: Array<{ type: string; rationaleSignalIds: string[] }>;
 };
 
@@ -90,6 +114,29 @@ function safeSnapshot(
       label: redactString(tactic.label),
       description: redactString(tactic.description),
     })),
+    actions: assessment.actions
+      .slice(0, MAX_ACTIONS)
+      .map((action): PromptAction => ({
+        id: action.id,
+        priority: action.priority,
+        kind: action.kind,
+        title: redactString(action.title),
+        detail: redactString(action.detail),
+      })),
+    verificationSteps: assessment.verificationSteps
+      .slice(0, MAX_VERIFICATION_STEPS)
+      .map((step): PromptVerificationStep => {
+        const promptStep: PromptVerificationStep = {
+          id: step.id,
+          title: redactString(step.title),
+          detail: redactString(step.detail),
+        };
+        if (step.safetyNote !== undefined) {
+          promptStep.safetyNote = redactString(step.safetyNote);
+        }
+        return promptStep;
+      }),
+    disclaimer: redactString(assessment.disclaimer),
     scamTypeHints: assessment.scamTypeHints.map((hint) => ({
       type: hint.type,
       rationaleSignalIds: hint.rationaleSignalIds,
