@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  clientKeyFromRequest,
+  createRateLimiter,
+  hashClientKey,
+} from "../../src/server/security/rate-limit";
+
+const CONFIG = {
+  windowMs: 60_000,
+  analyzeMax: 20,
+  aiMax: 5,
+};
+
+describe("rate limiter", () => {
+  it("allowsBurstThenLimitsWithRetryAfter", () => {
+    let now = 0;
+    const limiter = createRateLimiter(CONFIG, () => now);
+
+    for (let index = 0; index < 5; index += 1) {
+      expect(limiter.check("client-a", "analyze")).toEqual({ ok: true, value: undefined });
+      now += 1;
+    }
+
+    const limited = limiter.check("client-a", "analyze");
+    expect(limited.ok).toBe(false);
+    if (!limited.ok) {
+      expect(limited.error.retryAfterSeconds).toBe(3);
+    }
+
+    now += 3_000;
+    expect(limiter.check("client-a", "analyze")).toEqual({ ok: true, value: undefined });
+  });
+
+  it("keepsAnalyzeAndAiBucketsIndependent", () => {
+    const now = 0;
+    const limiter = createRateLimiter(CONFIG, () => now);
+
+    expect(limiter.check("client-a", "ai")).toEqual({ ok: true, value: undefined });
+    expect(limiter.check("client-a", "ai")).toEqual({ ok: true, value: undefined });
+    const aiLimited = limiter.check("client-a", "ai");
+    expect(aiLimited.ok).toBe(false);
+    if (!aiLimited.ok) {
+      expect(aiLimited.error.retryAfterSeconds).toBe(12);
+    }
+
+    expect(limiter.check("client-a", "analyze")).toEqual({ ok: true, value: undefined });
+    expect(limiter.check("client-b", "ai")).toEqual({ ok: true, value: undefined });
+  });
+
+  it("hashesClientKeysAndNeverUsesTheRawForwardedValue", () => {
+    const salt = "test-salt";
+    const hashed = hashClientKey("198.51.100.7", salt);
+
+    expect(hashed).toMatch(/^[0-9a-f]{64}$/u);
+    expect(hashed).not.toContain("198.51.100.7");
+
+    const request = new Request("https://shield.example/api/analyze", {
+      headers: {
+        "x-forwarded-for": "198.51.100.7, 10.0.0.1",
+      },
+    });
+    const key = clientKeyFromRequest(request, salt);
+
+    expect(key).toBe(hashClientKey("198.51.100.7", salt));
+    expect(key).not.toContain("198.51.100.7");
+    expect(key).not.toContain("10.0.0.1");
+  });
+});
