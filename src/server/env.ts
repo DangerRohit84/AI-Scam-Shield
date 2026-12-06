@@ -2,6 +2,13 @@ import "server-only";
 
 import { z } from "zod";
 
+import {
+  MAX_BODY_BYTES as DEFAULT_MAX_BODY_BYTES,
+  MAX_TEXT_CHARS as DEFAULT_MAX_TEXT_CHARS,
+  MAX_URL_CHARS as DEFAULT_MAX_URL_CHARS,
+  URL_FETCH_MAX_BYTES as DEFAULT_URL_FETCH_MAX_BYTES,
+} from "../domain/constants";
+
 export class ConfigurationError extends Error {
   constructor(message: string) {
     super(message);
@@ -47,11 +54,11 @@ const coreEnvSchema = z.object({
   RATE_LIMIT_WINDOW_MS: positiveInteger(60000),
   RATE_LIMIT_ANALYZE_MAX: positiveInteger(20),
   RATE_LIMIT_AI_MAX: positiveInteger(5),
-  MAX_BODY_BYTES: positiveInteger(65536),
-  MAX_TEXT_CHARS: positiveInteger(20000),
-  MAX_URL_CHARS: positiveInteger(2048),
+  MAX_BODY_BYTES: positiveInteger(DEFAULT_MAX_BODY_BYTES),
+  MAX_TEXT_CHARS: positiveInteger(DEFAULT_MAX_TEXT_CHARS),
+  MAX_URL_CHARS: positiveInteger(DEFAULT_MAX_URL_CHARS),
   URL_FETCH_TIMEOUT_MS: positiveInteger(4000),
-  URL_FETCH_MAX_BYTES: positiveInteger(786432),
+  URL_FETCH_MAX_BYTES: positiveInteger(DEFAULT_URL_FETCH_MAX_BYTES),
   URL_FETCH_MAX_REDIRECTS: nonNegativeInteger(3),
   URL_CACHE_TTL_MS: nonNegativeInteger(60000),
   LOG_LEVEL: z.preprocess(blankToUndefined, logLevelSchema.default("info")),
