@@ -1,0 +1,10 @@
+{
+  "id": "benign-receipt",
+  "kind": "message",
+  "language": "en",
+  "text": "Payment received. Order A1234. Total: Rs 499. Paid by card ending 4242. Thank you for shopping with Example Store.",
+  "expected": {
+    "signalIds": [],
+    "absentFamilies": ["credential_request", "urgency_pressure"]
+  }
+}

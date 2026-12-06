@@ -1,0 +1,10 @@
+{
+  "id": "benign-appointment",
+  "kind": "message",
+  "language": "en",
+  "text": "Hi Rohit, your appointment with Dr. Mehta is on Tuesday at 10:30 AM. Please arrive ten minutes early and bring a photo ID. Reply STOP to opt out.",
+  "expected": {
+    "signalIds": [],
+    "absentFamilies": ["credential_request", "urgency_pressure"]
+  }
+}

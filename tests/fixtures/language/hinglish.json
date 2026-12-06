@@ -1,0 +1,32 @@
+[
+  {
+    "id": "otp-bhej-do",
+    "language": "hinglish",
+    "text": "OTP bhej do",
+    "expectedSignalIds": ["credential.otp_request"]
+  },
+  {
+    "id": "account-block-ho-jayega",
+    "language": "hinglish",
+    "text": "Aapka account block ho jayega",
+    "expectedSignalIds": ["urgency.suspension_threat"]
+  },
+  {
+    "id": "kyc-update-karo",
+    "language": "hinglish",
+    "text": "KYC update karo",
+    "expectedSignalIds": ["credential.identity_documents"]
+  },
+  {
+    "id": "turant-link-kholo",
+    "language": "hinglish",
+    "text": "Turant link kholo",
+    "expectedSignalIds": ["urgency.act_now"]
+  },
+  {
+    "id": "paisa-double",
+    "language": "hinglish",
+    "text": "Paisa double karo",
+    "expectedSignalIds": ["financial.guaranteed_returns"]
+  }
+]

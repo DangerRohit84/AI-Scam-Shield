@@ -1,0 +1,10 @@
+{
+  "id": "benign-newsletter",
+  "kind": "message",
+  "language": "en",
+  "text": "Example Weekly: five practical tips for better focus, a note from our editor, and reader questions. Read the full issue online.",
+  "expected": {
+    "signalIds": [],
+    "absentFamilies": ["credential_request", "urgency_pressure"]
+  }
+}
