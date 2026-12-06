@@ -55,8 +55,31 @@ function originAllowed(request: Request): boolean {
     return false;
   }
 
+  let originUrl: URL;
   try {
-    return new URL(origin).origin === new URL(request.url).origin;
+    originUrl = new URL(origin);
+  } catch {
+    return false;
+  }
+
+  // Behind a proxy, request.url may carry an internal host while the browser
+  // sends the public Host header. Trust an explicit same-origin fetch only
+  // when the origin host matches that public host.
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const host =
+    forwardedHost === null
+      ? request.headers.get("host")
+      : forwardedHost.split(",")[0]?.trim() ?? null;
+  if (
+    secFetchSite === "same-origin" &&
+    host !== null &&
+    originUrl.host === host
+  ) {
+    return true;
+  }
+
+  try {
+    return originUrl.origin === new URL(request.url).origin;
   } catch {
     return false;
   }

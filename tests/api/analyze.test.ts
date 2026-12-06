@@ -52,6 +52,23 @@ describe("POST /api/analyze", () => {
     expect(parsed.value.aiExplanation).toBeUndefined();
   });
 
+  it("acceptsSameOriginBrowserFetchWhenProxyHostDiffersFromRequestUrl", async () => {
+    const runtime = createTestRuntime({ analyze: analyzeUseCase });
+    const response = await createAnalyzeHandler(runtime)(
+      makeRequest(TEXT_REQUEST, {
+        headers: {
+          origin: "http://127.0.0.1:3000",
+          host: "127.0.0.1:3000",
+          "sec-fetch-site": "same-origin",
+        },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    const body: unknown = await response.json();
+    expect(parseAnalysisResult(body).ok).toBe(true);
+  });
+
   it("rejectsOversizedAndMalformedPayloadsWithSafeErrors", async () => {
     const runtime = createTestRuntime();
     const handler = createAnalyzeHandler(runtime);
