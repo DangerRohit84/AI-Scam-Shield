@@ -8,6 +8,24 @@ import type { ApiError, ApiErrorCode } from "../../domain/schemas/error";
 
 const JSON_MIME = "application/json";
 
+export type AnalyzeGuardOptions = {
+  /** Operator limit; may lower the absolute cap but never raise it. */
+  readonly maxBodyBytes?: number;
+};
+
+function effectiveMaxBodyBytes(requested: number | undefined): number {
+  if (
+    requested === undefined ||
+    !Number.isSafeInteger(requested) ||
+    requested < 1
+  ) {
+    return MAX_BODY_BYTES;
+  }
+
+  return Math.min(MAX_BODY_BYTES, requested);
+}
+
+
 type GuardSuccess = {
   requestId: string;
   body: unknown;
@@ -87,6 +105,7 @@ function originAllowed(request: Request): boolean {
 
 async function readBoundedBody(
   request: Request,
+  maxBodyBytes: number,
 ): Promise<Uint8Array | null> {
   const reader = request.body?.getReader();
   if (reader === undefined) {
@@ -107,7 +126,7 @@ async function readBoundedBody(
       }
 
       total += value.byteLength;
-      if (total > MAX_BODY_BYTES) {
+      if (total > maxBodyBytes) {
         await reader.cancel();
         return null;
       }
@@ -134,8 +153,10 @@ async function readBoundedBody(
  */
 export async function guardAnalyzeRequest(
   request: Request,
+  options: AnalyzeGuardOptions = {},
 ): Promise<Result<GuardSuccess, ApiError>> {
   const requestId = randomUUID();
+  const maxBodyBytes = effectiveMaxBodyBytes(options.maxBodyBytes);
 
   if (request.method !== "POST") {
     return {
@@ -176,7 +197,7 @@ export async function guardAnalyzeRequest(
     if (
       Number.isSafeInteger(length) &&
       length >= 0 &&
-      length > MAX_BODY_BYTES
+      length > maxBodyBytes
     ) {
       await request.body?.cancel().catch(() => undefined);
       return {
@@ -190,7 +211,7 @@ export async function guardAnalyzeRequest(
     }
   }
 
-  const bytes = await readBoundedBody(request);
+  const bytes = await readBoundedBody(request, maxBodyBytes);
 
   if (bytes === null) {
     return {

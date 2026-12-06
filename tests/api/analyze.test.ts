@@ -8,6 +8,7 @@ import { analyzeText } from "../../src/domain/analysis/engine";
 import type { AnalyzeRequest } from "../../src/domain/schemas/request";
 import { parseAnalysisResult } from "../../src/domain/schemas/result";
 import type { LlmPort } from "../../src/server/llm/types";
+import { parseServerEnv } from "../../src/server/env";
 import { analyzeUseCase } from "../../src/server/use-cases/analyze";
 import wording from "../fixtures/llm/wording.json";
 import {
@@ -145,6 +146,65 @@ describe("POST /api/analyze", () => {
       expect(text).not.toMatch(/\bat .+:\d+:\d+/u);
       expect(text).not.toContain("stack");
     }
+  });
+
+  it("enforcesRuntimeConfiguredBodyAndTextLimits", async () => {
+    const lowered = parseServerEnv({
+      NODE_ENV: "test",
+      MAX_BODY_BYTES: "200",
+      MAX_TEXT_CHARS: "20",
+    });
+    const loweredHandler = createAnalyzeHandler(
+      createTestRuntime({ deps: { env: lowered }, analyze: analyzeUseCase }),
+    );
+
+    const oversizedBody = await loweredHandler(makeRequest(TEXT_REQUEST));
+    expect(oversizedBody.status).toBe(413);
+    expect(await oversizedBody.json()).toMatchObject({
+      error: { code: "payload_too_large" },
+    });
+
+    const textTooLong = await loweredHandler(
+      makeRequest({
+        kind: "text",
+        channel: "message",
+        text: "x".repeat(21),
+        aiExplanation: false,
+      }),
+    );
+    expect(textTooLong.status).toBe(400);
+    expect(await textTooLong.json()).toMatchObject({
+      error: { code: "invalid_input" },
+    });
+
+    const raised = parseServerEnv({
+      NODE_ENV: "test",
+      MAX_BODY_BYTES: "100000",
+      MAX_TEXT_CHARS: "50000",
+    });
+    const raisedHandler = createAnalyzeHandler(
+      createTestRuntime({ deps: { env: raised }, analyze: analyzeUseCase }),
+    );
+
+    const stillOversized = await raisedHandler(
+      makeRequest({
+        kind: "text",
+        channel: "message",
+        text: "oversized-marker-".repeat(4_500),
+        aiExplanation: false,
+      }),
+    );
+    expect(stillOversized.status).toBe(413);
+
+    const stillTooLong = await raisedHandler(
+      makeRequest({
+        kind: "text",
+        channel: "message",
+        text: "x".repeat(20_001),
+        aiExplanation: false,
+      }),
+    );
+    expect(stillTooLong.status).toBe(400);
   });
 
   it("rateLimitsAnalyzeAndAiBucketsSeparately", async () => {

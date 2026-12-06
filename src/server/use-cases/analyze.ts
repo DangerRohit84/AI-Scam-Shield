@@ -119,6 +119,11 @@ async function analyzeUrlRequest(
       dns: deps.dns,
       http: deps.http,
       now: () => deps.clock.now().getTime(),
+      limits: {
+        timeoutMs: deps.env.urlFetch.timeoutMs,
+        maxBytes: deps.env.urlFetch.maxBytes,
+        maxRedirects: deps.env.urlFetch.maxRedirects,
+      },
     });
     fetchMeta = fetched.meta;
     deps.logger.info("analyze.url_fetch", {

@@ -5,27 +5,57 @@ import type { FieldErrors, Result } from "../result";
 
 const MAX_FIELD_ERROR_CHARS = 200;
 
-const analyzeTextRequestSchema = z
-  .object({
-    kind: z.literal("text"),
-    channel: z.enum(["message", "email", "offer"]),
-    text: z.string().min(1).max(MAX_TEXT_CHARS),
-    aiExplanation: z.boolean().default(false),
-  })
-  .strict();
+export type AnalyzeRequestLimits = {
+  readonly maxTextChars: number;
+  readonly maxUrlChars: number;
+};
 
-const analyzeUrlRequestSchema = z
-  .object({
-    kind: z.literal("url"),
-    url: z.string().min(1).max(MAX_URL_CHARS),
-    aiExplanation: z.boolean().default(false),
-  })
-  .strict();
+/**
+ * Environment limits may lower a contract maximum but never raise it. Invalid
+ * or missing values fall back to the absolute cap.
+ */
+function boundedLimit(requested: number | undefined, absolute: number): number {
+  if (
+    requested === undefined ||
+    !Number.isSafeInteger(requested) ||
+    requested < 1
+  ) {
+    return absolute;
+  }
 
-export const analyzeRequestSchema = z.discriminatedUnion("kind", [
-  analyzeTextRequestSchema,
-  analyzeUrlRequestSchema,
-]);
+  return Math.min(absolute, requested);
+}
+
+function analyzeRequestSchemaFor(
+  limits: Partial<AnalyzeRequestLimits> | undefined,
+) {
+  const maxTextChars = boundedLimit(limits?.maxTextChars, MAX_TEXT_CHARS);
+  const maxUrlChars = boundedLimit(limits?.maxUrlChars, MAX_URL_CHARS);
+
+  const analyzeTextRequestSchema = z
+    .object({
+      kind: z.literal("text"),
+      channel: z.enum(["message", "email", "offer"]),
+      text: z.string().min(1).max(maxTextChars),
+      aiExplanation: z.boolean().default(false),
+    })
+    .strict();
+
+  const analyzeUrlRequestSchema = z
+    .object({
+      kind: z.literal("url"),
+      url: z.string().min(1).max(maxUrlChars),
+      aiExplanation: z.boolean().default(false),
+    })
+    .strict();
+
+  return z.discriminatedUnion("kind", [
+    analyzeTextRequestSchema,
+    analyzeUrlRequestSchema,
+  ]);
+}
+
+export const analyzeRequestSchema = analyzeRequestSchemaFor(undefined);
 
 export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;
 
@@ -40,11 +70,15 @@ function safeFieldErrorMessage(message: string): string {
 /**
  * Validate an untrusted analyze payload without throwing.
  * Zod issue paths become dotted keys; root issues use "request".
+ *
+ * Pass the runtime `limits` so operator-configured caps below the absolute
+ * contract maxima are enforced; values above them are clamped.
  */
 export function parseAnalyzeRequest(
   value: unknown,
+  limits?: Partial<AnalyzeRequestLimits>,
 ): Result<AnalyzeRequest, FieldErrors> {
-  const parsed = analyzeRequestSchema.safeParse(value);
+  const parsed = analyzeRequestSchemaFor(limits).safeParse(value);
 
   if (parsed.success) {
     return { ok: true, value: parsed.data };

@@ -219,6 +219,67 @@ describe("fetchPublicPage failure paths", () => {
     expect(result.page).toBeNull();
   });
 
+  it("usesInjectedTimeoutByteAndRedirectLimits", async () => {
+    vi.useFakeTimers();
+    const dns = makeRecordingDns([PUBLIC_ADDRESS]);
+
+    const byteHttp = makeRecordingHttp(async () =>
+      makeResponse(200, { "content-type": "text/html" }, "0123456789"),
+    );
+    const byteLimited = await fetchPublicPage("https://safe.example.com/", {
+      dns,
+      http: byteHttp,
+      now: () => Date.now(),
+      limits: { timeoutMs: 1_000, maxBytes: 5, maxRedirects: 0 },
+    });
+
+    expect(byteLimited.meta).toEqual({
+      status: "failed",
+      reason: "too_large",
+      httpStatus: 200,
+    });
+    expect(byteHttp.requests[0]?.maxBytes).toBe(5);
+
+    const redirectHttp = makeRecordingHttp(async () =>
+      makeResponse(302, { location: "/next" }),
+    );
+    const redirectLimited = await fetchPublicPage(
+      "https://safe.example.com/",
+      {
+        dns,
+        http: redirectHttp,
+        now: () => Date.now(),
+        limits: { timeoutMs: 1_000, maxBytes: 1_000, maxRedirects: 0 },
+      },
+    );
+
+    expect(redirectLimited.meta).toEqual({
+      status: "failed",
+      reason: "redirect_limit",
+      httpStatus: 302,
+    });
+
+    const slowHttp = makeRecordingHttp(
+      async (request) =>
+        new Promise<HttpResponse>((_resolve, reject) => {
+          request.signal.addEventListener(
+            "abort",
+            () => reject(new DOMException("Aborted", "AbortError")),
+            { once: true },
+          );
+        }),
+    );
+    const pending = fetchPublicPage("https://slow.example.com/", {
+      dns,
+      http: slowHttp,
+      now: () => Date.now(),
+      limits: { timeoutMs: 25, maxBytes: 1_000, maxRedirects: 0 },
+    });
+
+    await vi.advanceTimersByTimeAsync(26);
+    expect((await pending).meta).toEqual({ status: "failed", reason: "timeout" });
+  });
+
   it("maps TLS and abrupt-close transport errors without throwing", async () => {
     const dns = makeRecordingDns([PUBLIC_ADDRESS]);
     const tlsError = Object.assign(new Error("self-signed certificate"), {

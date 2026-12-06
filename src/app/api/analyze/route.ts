@@ -164,7 +164,9 @@ export function createAnalyzeHandler(
   runtime: AnalyzeRouteRuntime,
 ): (request: Request) => Promise<Response> {
   return async (request: Request): Promise<Response> => {
-    const guarded = await guardAnalyzeRequest(request);
+    const guarded = await guardAnalyzeRequest(request, {
+      maxBodyBytes: runtime.env.limits.maxBodyBytes,
+    });
 
     if (!guarded.ok) {
       return errorResponse(
@@ -175,7 +177,7 @@ export function createAnalyzeHandler(
     }
 
     const { requestId, body } = guarded.value;
-    const parsed = parseAnalyzeRequest(body);
+    const parsed = parseAnalyzeRequest(body, runtime.env.limits);
 
     if (!parsed.ok) {
       return errorResponse(requestId, "invalid_input", parsed.error);

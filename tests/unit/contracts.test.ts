@@ -245,6 +245,30 @@ describe("contracts", () => {
     ).toBe(true);
   });
 
+  it("honoursRuntimeLimitsBelowAbsoluteCaps", () => {
+    const textRequest = (length: number) => ({
+      kind: "text",
+      channel: "message",
+      text: "a".repeat(length),
+      aiExplanation: false,
+    });
+    const urlRequest = (length: number) => ({
+      kind: "url",
+      url: "a".repeat(length),
+      aiExplanation: false,
+    });
+    const limits = { maxTextChars: 100, maxUrlChars: 64 };
+
+    expect(parseAnalyzeRequest(textRequest(101), limits).ok).toBe(false);
+    expect(parseAnalyzeRequest(textRequest(100), limits).ok).toBe(true);
+    expect(parseAnalyzeRequest(urlRequest(65), limits).ok).toBe(false);
+    expect(parseAnalyzeRequest(urlRequest(64), limits).ok).toBe(true);
+
+    const raised = { maxTextChars: 50_000, maxUrlChars: 50_000 };
+    expect(parseAnalyzeRequest(textRequest(20_001), raised).ok).toBe(false);
+    expect(parseAnalyzeRequest(urlRequest(2_049), raised).ok).toBe(false);
+  });
+
   it("validatesEvidenceUnionAndResultBounds", () => {
     const valid = makeResult({
       signals: [

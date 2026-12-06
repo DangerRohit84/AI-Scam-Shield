@@ -4,20 +4,17 @@ import type { ReactNode } from "react";
 
 import { PrivacyBadge } from "@/components/ui/PrivacyBadge";
 import { SkipLink } from "@/components/ui/SkipLink";
+import { parseServerEnv } from "@/server/env";
+import { buildSiteMetadata } from "./site-metadata";
 import "./globals.css";
 
 // Per-request rendering is required for the nonce-based CSP: prerendered HTML
 // cannot carry the request nonce, and scripts without it are blocked.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: {
-    default: "AI Scam Shield",
-    template: "%s | AI Scam Shield",
-  },
-  description:
-    "Check a message, offer, email, or link for scam signals before you act.",
-};
+export function generateMetadata(): Metadata {
+  return buildSiteMetadata(parseServerEnv(process.env).siteUrl);
+}
 
 const NAV_ITEMS = [
   { href: "/", label: "Home" },

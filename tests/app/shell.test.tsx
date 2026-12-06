@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import RootLayout, { metadata } from "@/app/layout";
+import RootLayout from "@/app/layout";
+import { buildSiteMetadata } from "@/app/site-metadata";
 import HomePage from "@/app/page";
 
 describe("accessible placeholder shell", () => {
@@ -24,10 +25,13 @@ describe("accessible placeholder shell", () => {
   });
 
   it("declares metadata without claiming a deployment URL", () => {
+    const metadata = buildSiteMetadata(null);
+
     expect(metadata.title).toEqual({
       default: "AI Scam Shield",
       template: "%s | AI Scam Shield",
     });
     expect(metadata.description).toMatch(/scam signals/i);
+    expect(metadata.metadataBase).toBeUndefined();
   });
 });

@@ -41,11 +41,44 @@ export const PUBLIC_FETCH_HEADERS: Readonly<Record<string, string>> =
     "Accept-Encoding": "identity",
   });
 
+export type FetchLimits = {
+  readonly timeoutMs: number;
+  readonly maxBytes: number;
+  readonly maxRedirects: number;
+};
+
 export type FetchDependencies = {
   dns: DnsPort;
   http: HttpTransport;
   now: () => number;
+  /** Runtime limits; omitted fields fall back to the documented defaults. */
+  limits?: Partial<FetchLimits>;
 };
+
+function resolveFetchLimits(limits: Partial<FetchLimits> | undefined): FetchLimits {
+  const timeoutMs = limits?.timeoutMs;
+  const maxBytes = limits?.maxBytes;
+  const maxRedirects = limits?.maxRedirects;
+
+  return {
+    timeoutMs:
+      timeoutMs !== undefined &&
+      Number.isSafeInteger(timeoutMs) &&
+      timeoutMs > 0
+        ? timeoutMs
+        : FETCH_TIMEOUT_MS,
+    maxBytes:
+      maxBytes !== undefined && Number.isSafeInteger(maxBytes) && maxBytes > 0
+        ? Math.min(URL_FETCH_MAX_BYTES, maxBytes)
+        : MAX_RESPONSE_BYTES,
+    maxRedirects:
+      maxRedirects !== undefined &&
+      Number.isSafeInteger(maxRedirects) &&
+      maxRedirects >= 0
+        ? maxRedirects
+        : MAX_REDIRECTS,
+  };
+}
 
 export type FetchPublicPageResult = {
   meta: UrlFetchMeta;
@@ -122,6 +155,7 @@ function hasUnsupportedEncoding(
 
 function declaresOversizedBody(
   headers: Readonly<Record<string, string>>,
+  maxBytes: number,
 ): boolean {
   const header = headerValue(headers, "content-length");
   if (header === undefined) {
@@ -129,7 +163,7 @@ function declaresOversizedBody(
   }
 
   const length = Number(header);
-  return Number.isSafeInteger(length) && length > MAX_RESPONSE_BYTES;
+  return Number.isSafeInteger(length) && length > maxBytes;
 }
 
 function responseBytes(response: HttpResponse): number {
@@ -183,13 +217,14 @@ function buildRequest(
   current: ValidatedFetchUrl,
   signal: AbortSignal,
   address: string,
+  maxBytes: number,
 ): HttpRequest {
   return {
     url: current.url.toString(),
     address,
     hostname: current.hostname,
     signal,
-    maxBytes: MAX_RESPONSE_BYTES,
+    maxBytes,
     headers: PUBLIC_FETCH_HEADERS,
   };
 }
@@ -249,6 +284,7 @@ export async function fetchPublicPage(
   rawUrl: string,
   deps: FetchDependencies,
 ): Promise<FetchPublicPageResult> {
+  const limits = resolveFetchLimits(deps.limits);
   const initial = validateFetchUrl(rawUrl);
 
   if (!initial.ok) {
@@ -276,7 +312,7 @@ export async function fetchPublicPage(
 
   try {
     const startedAt = deps.now();
-    deadline = startedAt + FETCH_TIMEOUT_MS;
+    deadline = startedAt + limits.timeoutMs;
 
     const armTimer = (): void => {
       const remaining = Math.max(0, deadline - deps.now());
@@ -324,7 +360,12 @@ export async function fetchPublicPage(
 
       const response = await race(
         deps.http.request(
-          buildRequest(current, controller.signal, pinned.value.address.address),
+          buildRequest(
+            current,
+            controller.signal,
+            pinned.value.address.address,
+            limits.maxBytes,
+          ),
         ),
       );
 
@@ -344,7 +385,7 @@ export async function fetchPublicPage(
       }
 
       if (REDIRECT_STATUSES.has(httpStatus)) {
-        if (redirects >= MAX_REDIRECTS) {
+        if (redirects >= limits.maxRedirects) {
           return {
             meta: failedMeta("redirect_limit", httpStatus),
             page: null,
@@ -388,14 +429,14 @@ export async function fetchPublicPage(
         };
       }
 
-      if (bytesRead > MAX_RESPONSE_BYTES) {
+      if (bytesRead > limits.maxBytes) {
         return {
           meta: failedMeta("too_large", httpStatus),
           page: null,
         };
       }
 
-      if (declaresOversizedBody(response.headers)) {
+      if (declaresOversizedBody(response.headers, limits.maxBytes)) {
         return {
           meta: failedMeta("too_large", httpStatus),
           page: null,
