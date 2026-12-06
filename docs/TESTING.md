@@ -43,7 +43,7 @@ If a path target is missed, the gate fails. The fix is tests or a behavior-prese
 Latest verified result for this change set (all commands run locally with the gates above):
 
 - Vitest: 49 files / 268 tests pass.
-- Branch coverage: global 92.41% (1,777/1,923); `src/domain/**` 95.15% (784/824); `src/server/url/**` 95.81% (435/454).
+- Branch coverage: global 92.41%; `src/domain/**` 95.15%; `src/server/url/**` 95.81%.
 - Playwright E2E: 31 tests pass, including the fake-provider AI success/fallback and keyboard-only Analyze/Quiz flows.
 - Playwright axe (`--grep @a11y`): 14 tests pass.
 - Production build budgets: route-owned JS 46.4 KB, CSS 4.1 KB, largest response 2.6 KB gzip.
