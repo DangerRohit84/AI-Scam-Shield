@@ -49,11 +49,22 @@ function integer(defaultValue: number, minimum: number) {
 const positiveInteger = (defaultValue: number) => integer(defaultValue, 1);
 const nonNegativeInteger = (defaultValue: number) => integer(defaultValue, 0);
 
+function booleanFlag(defaultValue: boolean) {
+  return z.preprocess(
+    blankToUndefined,
+    z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .default(defaultValue),
+  );
+}
+
 const coreEnvSchema = z.object({
   SITE_URL: z.preprocess(blankToUndefined, z.url().optional()),
   RATE_LIMIT_WINDOW_MS: positiveInteger(60000),
   RATE_LIMIT_ANALYZE_MAX: positiveInteger(20),
   RATE_LIMIT_AI_MAX: positiveInteger(5),
+  TRUST_PROXY_HEADERS: booleanFlag(false),
   MAX_BODY_BYTES: positiveInteger(DEFAULT_MAX_BODY_BYTES),
   MAX_TEXT_CHARS: positiveInteger(DEFAULT_MAX_TEXT_CHARS),
   MAX_URL_CHARS: positiveInteger(DEFAULT_MAX_URL_CHARS),
@@ -116,6 +127,7 @@ const serverEnvSchema = z
         cacheTtlMs: z.number().int().nonnegative(),
       })
       .strict(),
+    trustProxyHeaders: z.boolean(),
     logLevel: logLevelSchema,
   })
   .strict();
@@ -186,6 +198,7 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
     RATE_LIMIT_WINDOW_MS: raw.RATE_LIMIT_WINDOW_MS,
     RATE_LIMIT_ANALYZE_MAX: raw.RATE_LIMIT_ANALYZE_MAX,
     RATE_LIMIT_AI_MAX: raw.RATE_LIMIT_AI_MAX,
+    TRUST_PROXY_HEADERS: raw.TRUST_PROXY_HEADERS,
     MAX_BODY_BYTES: raw.MAX_BODY_BYTES,
     MAX_TEXT_CHARS: raw.MAX_TEXT_CHARS,
     MAX_URL_CHARS: raw.MAX_URL_CHARS,
@@ -221,6 +234,7 @@ export function parseServerEnv(raw: NodeJS.ProcessEnv): ServerEnv {
       maxRedirects: data.URL_FETCH_MAX_REDIRECTS,
       cacheTtlMs: data.URL_CACHE_TTL_MS,
     },
+    trustProxyHeaders: data.TRUST_PROXY_HEADERS,
     logLevel: data.LOG_LEVEL,
   });
 }

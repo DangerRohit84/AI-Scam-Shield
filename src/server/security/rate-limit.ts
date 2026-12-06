@@ -15,6 +15,8 @@ export type RateLimiter = {
     key: string,
     bucket: RateLimitBucket,
   ): Result<void, RateLimitError>;
+  /** Current number of in-memory states; exposed for bounded-growth tests. */
+  size(): number;
 };
 
 type BucketConfig = {
@@ -29,7 +31,7 @@ type BucketState = {
 
 const ANALYZE_BURST = 5;
 const AI_BURST = 2;
-const MAX_BUCKETS = 10_000;
+export const MAX_BUCKETS = 10_000;
 
 function bucketConfig(
   bucket: RateLimitBucket,
@@ -62,8 +64,14 @@ export function createRateLimiter(
     ai: bucketConfig("ai", config),
   };
 
-  const prune = (nowMs: number): void => {
-    if (states.size <= MAX_BUCKETS) {
+  /**
+   * Make room for one new state before inserting. Expired states are removed
+   * first; if the map is still full, the oldest insertion is evicted (Map
+   * preserves insertion order). The cap therefore holds on the allowed path,
+   * not only after a rejection.
+   */
+  const ensureCapacity = (nowMs: number): void => {
+    if (states.size < MAX_BUCKETS) {
       return;
     }
 
@@ -71,16 +79,17 @@ export function createRateLimiter(
       if (nowMs - state.updatedAt > config.windowMs) {
         states.delete(key);
       }
-      if (states.size <= MAX_BUCKETS) {
+      if (states.size < MAX_BUCKETS) {
         return;
       }
     }
 
-    for (const key of states.keys()) {
-      states.delete(key);
-      if (states.size <= MAX_BUCKETS) {
+    while (states.size >= MAX_BUCKETS) {
+      const oldest = states.keys().next();
+      if (oldest.done === true) {
         return;
       }
+      states.delete(oldest.value);
     }
   };
 
@@ -104,12 +113,17 @@ export function createRateLimiter(
 
       if (state.tokens >= 1) {
         state.tokens -= 1;
+        if (existing === undefined) {
+          ensureCapacity(nowMs);
+        }
         states.set(stateKey, state);
         return { ok: true, value: undefined };
       }
 
+      if (existing === undefined) {
+        ensureCapacity(nowMs);
+      }
       states.set(stateKey, state);
-      prune(nowMs);
 
       const retryAfterMs =
         bucketConfigValue.refillPerMs > 0
@@ -122,6 +136,9 @@ export function createRateLimiter(
           retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)),
         },
       };
+    },
+    size() {
+      return states.size;
     },
   };
 }
@@ -150,18 +167,32 @@ function firstHeaderValue(value: string | null): string | null {
 }
 
 /**
- * Derive a stable client bucket key from proxy headers. The returned value is
- * salted/hashed so a raw IP never becomes a map key or log field.
+ * Derive a stable client bucket key from trusted proxy headers.
+ *
+ * `x-forwarded-for`, `x-real-ip`, and `cf-connecting-ip` are client-spoofable
+ * on a direct connection, so they are ignored unless `trustProxyHeaders` is
+ * set for a platform that overwrites them (Vercel or Render). Without trust,
+ * every caller shares one bucket rather than receiving an attacker-chosen key.
+ * The returned value is salted/hashed so a raw IP never becomes a map key or
+ * log field.
  */
-export function clientKeyFromRequest(request: Request, salt: string): string {
-  const forwarded = firstHeaderValue(
-    request.headers.get("x-forwarded-for"),
-  );
-  const realIp = firstHeaderValue(request.headers.get("x-real-ip"));
-  const cloudflareIp = firstHeaderValue(
-    request.headers.get("cf-connecting-ip"),
-  );
-  const raw = forwarded ?? realIp ?? cloudflareIp ?? "anonymous";
+export function clientKeyFromRequest(
+  request: Request,
+  salt: string,
+  options: { readonly trustProxyHeaders?: boolean } = {},
+): string {
+  let raw = "anonymous";
+
+  if (options.trustProxyHeaders === true) {
+    const forwarded = firstHeaderValue(
+      request.headers.get("x-forwarded-for"),
+    );
+    const realIp = firstHeaderValue(request.headers.get("x-real-ip"));
+    const cloudflareIp = firstHeaderValue(
+      request.headers.get("cf-connecting-ip"),
+    );
+    raw = forwarded ?? realIp ?? cloudflareIp ?? "anonymous";
+  }
 
   return hashClientKey(raw, salt);
 }

@@ -208,7 +208,14 @@ describe("POST /api/analyze", () => {
   });
 
   it("rateLimitsAnalyzeAndAiBucketsSeparately", async () => {
-    const analyzeRuntime = createTestRuntime({ analyze: analyzeUseCase });
+    const trustedEnv = parseServerEnv({
+      NODE_ENV: "test",
+      TRUST_PROXY_HEADERS: "true",
+    });
+    const analyzeRuntime = createTestRuntime({
+      deps: { env: trustedEnv },
+      analyze: analyzeUseCase,
+    });
     const analyzeHandler = createAnalyzeHandler(analyzeRuntime);
     const sameClient = { headers: { "x-forwarded-for": "198.51.100.7" } };
 
@@ -237,7 +244,10 @@ describe("POST /api/analyze", () => {
     );
     expect(otherClient.status).toBe(200);
 
-    const aiRuntime = createTestRuntime({ analyze: analyzeUseCase });
+    const aiRuntime = createTestRuntime({
+      deps: { env: trustedEnv },
+      analyze: analyzeUseCase,
+    });
     const aiHandler = createAnalyzeHandler(aiRuntime);
     const aiRequest = { ...TEXT_REQUEST, aiExplanation: true };
 
@@ -274,6 +284,27 @@ describe("POST /api/analyze", () => {
       expect(fallback.value.meta.llmRequested).toBe(true);
       expect(fallback.value.aiExplanation?.status).toBe("fallback");
     }
+  });
+
+  it("ignoresSpoofedForwardedHeadersUnlessProxyTrustIsConfigured", async () => {
+    const runtime = createTestRuntime({ analyze: analyzeUseCase });
+    const handler = createAnalyzeHandler(runtime);
+
+    for (let index = 0; index < 5; index += 1) {
+      const response = await handler(
+        makeRequest(TEXT_REQUEST, {
+          headers: { "x-forwarded-for": `198.51.100.${index + 1}` },
+        }),
+      );
+      expect(response.status, `request ${index + 1}`).toBe(200);
+    }
+
+    const spoofed = await handler(
+      makeRequest(TEXT_REQUEST, {
+        headers: { "x-forwarded-for": "203.0.113.99" },
+      }),
+    );
+    expect(spoofed.status).toBe(429);
   });
 
   it("aiRequestedWithoutProviderReturnsDeterministicFallbackWithOneCall", async () => {

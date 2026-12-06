@@ -31,7 +31,25 @@ describe("parseServerEnv", () => {
     expect(env.urlFetch.maxBytes).toBe(786432);
     expect(env.urlFetch.maxRedirects).toBe(3);
     expect(env.urlFetch.cacheTtlMs).toBe(60000);
+    expect(env.trustProxyHeaders).toBe(false);
     expect(env.logLevel).toBe("info");
+  });
+
+  it("trustProxyHeadersIsExplicitAndFailsSafe", () => {
+    expect(
+      parseServerEnv(makeEnv({ TRUST_PROXY_HEADERS: "true" }))
+        .trustProxyHeaders,
+    ).toBe(true);
+
+    const parse = () => parseServerEnv(makeEnv({ TRUST_PROXY_HEADERS: "yes" }));
+    expect(parse).toThrow(ConfigurationError);
+    try {
+      parse();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      expect(message).toContain("TRUST_PROXY_HEADERS");
+      expect(message).not.toContain("yes");
+    }
   });
 
   it("partialLlmConfigFailsClosedWithoutLeakingValues", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  MAX_BUCKETS,
   clientKeyFromRequest,
   createRateLimiter,
   hashClientKey,
@@ -46,6 +47,26 @@ describe("rate limiter", () => {
 
     expect(limiter.check("client-a", "analyze")).toEqual({ ok: true, value: undefined });
     expect(limiter.check("client-b", "ai")).toEqual({ ok: true, value: undefined });
+    expect(limiter.size()).toBe(3);
+  });
+
+  it("boundsAllowedUniqueKeysWithDeterministicEviction", () => {
+    const limiter = createRateLimiter(
+      { windowMs: 60_000, analyzeMax: 1_000, aiMax: 1_000 },
+      () => 0,
+    );
+
+    for (let index = 0; index < MAX_BUCKETS + 25; index += 1) {
+      expect(limiter.check(`client-${index}`, "analyze").ok).toBe(true);
+    }
+
+    expect(limiter.size()).toBe(MAX_BUCKETS);
+
+    // Re-checking a recently inserted key still works after eviction pressure.
+    expect(
+      limiter.check(`client-${MAX_BUCKETS + 24}`, "analyze").ok,
+    ).toBe(true);
+    expect(limiter.size()).toBeLessThanOrEqual(MAX_BUCKETS);
   });
 
   it("hashesClientKeysAndNeverUsesTheRawForwardedValue", () => {
@@ -60,10 +81,27 @@ describe("rate limiter", () => {
         "x-forwarded-for": "198.51.100.7, 10.0.0.1",
       },
     });
-    const key = clientKeyFromRequest(request, salt);
+    const key = clientKeyFromRequest(request, salt, {
+      trustProxyHeaders: true,
+    });
 
     expect(key).toBe(hashClientKey("198.51.100.7", salt));
     expect(key).not.toContain("198.51.100.7");
     expect(key).not.toContain("10.0.0.1");
+  });
+
+  it("ignoresSpoofableProxyHeadersUnlessExplicitlyTrusted", () => {
+    const salt = "test-salt";
+    const request = new Request("https://shield.example/api/analyze", {
+      headers: {
+        "x-forwarded-for": "203.0.113.250",
+        "x-real-ip": "203.0.113.251",
+        "cf-connecting-ip": "203.0.113.252",
+      },
+    });
+
+    expect(clientKeyFromRequest(request, salt)).toBe(
+      hashClientKey("anonymous", salt),
+    );
   });
 });

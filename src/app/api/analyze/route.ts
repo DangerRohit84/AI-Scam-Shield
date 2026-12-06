@@ -187,7 +187,9 @@ export function createAnalyzeHandler(
       return invalidUrlResponse(requestId);
     }
 
-    const clientKey = clientKeyFromRequest(request, runtime.salt);
+    const clientKey = clientKeyFromRequest(request, runtime.salt, {
+      trustProxyHeaders: runtime.env.trustProxyHeaders,
+    });
     const analyzeLimit = runtime.rateLimiter.check(clientKey, "analyze");
 
     if (!analyzeLimit.ok) {
