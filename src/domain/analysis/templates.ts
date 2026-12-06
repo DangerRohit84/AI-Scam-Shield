@@ -86,34 +86,34 @@ export function renderHeadline(
 
 export function renderSummary(
   level: RiskLevel,
-  score: number,
+  _score: number,
   signals: readonly Signal[],
-  inputKind: InputKind,
+  _inputKind: InputKind,
 ): string {
-  const subject = subjectFor(inputKind);
+  void _score;
+  void _inputKind;
   const titles = topTitles(signals);
   const patterns = titles.length > 0 ? ` Reviewed patterns: ${titles}.` : "";
-  const scoreText = ` Risk score: ${Math.max(0, Math.min(100, Math.trunc(score)))} out of 100.`;
 
   switch (level) {
     case "low":
       return cap(
-        `${subject} shows no strong scam signals in this check. A low score is not a guarantee every request is legitimate.${patterns}${scoreText}`,
+        `A low score is not a guarantee that every request is legitimate.${patterns}`,
         600,
       );
     case "caution":
       return cap(
-        `${subject} shows some patterns common in scams. Check the request through a channel you already trust before acting.${patterns}${scoreText}`,
+        `Check this request through a channel you already trust before you reply, click, or pay.${patterns}`,
         600,
       );
     case "high":
       return cap(
-        `${subject} shows several strong scam signals. Do not follow its instructions or share credentials, and verify through a channel you already trust.${patterns}${scoreText}`,
+        `Do not follow its instructions or share codes or passwords. Verify through a channel you already trust.${patterns}`,
         600,
       );
     case "critical":
       return cap(
-        `${subject} shows multiple critical scam signals. Stop interacting, do not send money or credentials, and verify through a channel you already trust.${patterns}${scoreText}`,
+        `Stop interacting, do not send money or credentials, and verify through a channel you already trust.${patterns}`,
         600,
       );
   }

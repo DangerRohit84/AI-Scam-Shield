@@ -47,7 +47,7 @@ function buildRationale(
   if (families > 0) {
     const shown = Math.min(families, 5);
     parts.push(
-      `${shown} independent signal ${shown === 1 ? "family" : "families"}`,
+      `${shown} ${shown === 1 ? "warning category" : "warning categories"}`,
     );
   }
   if (strong > 0) {

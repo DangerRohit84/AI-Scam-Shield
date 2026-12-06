@@ -218,10 +218,6 @@ export function AnalyzeForm({ aiConfigured }: AnalyzeFormProps) {
       <h2 id="analyze-heading" ref={headingRef} tabIndex={-1}>
         Analyze a suspicious message
       </h2>
-      <p className="field-hint">
-        Check a message, email, offer, or website before you act. Nothing is
-        saved, and AI wording is optional.
-      </p>
 
       <InputModeSelector
         value={mode}
@@ -276,7 +272,7 @@ export function AnalyzeForm({ aiConfigured }: AnalyzeFormProps) {
             {...(textError === undefined ? {} : { error: textError })}
           >
             <textarea
-              rows={8}
+              rows={5}
               autoCapitalize="sentences"
               spellCheck
               maxLength={MAX_TEXT_CHARS}

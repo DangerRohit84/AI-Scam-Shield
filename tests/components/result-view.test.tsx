@@ -506,4 +506,111 @@ describe("accessible result view", () => {
     });
     await waitFor(() => expect(formHeading).toHaveFocus());
   });
+
+  it("applies semantic risk-level classes to progress bar and container", () => {
+    for (const [level, score] of [
+      ["low", 10],
+      ["caution", 45],
+      ["high", 70],
+      ["critical", 85],
+    ] as const) {
+      const { container, unmount } = render(
+        <ResultView
+          result={makeResult({ level, score })}
+          onReset={vi.fn()}
+        />,
+      );
+
+      const progress = screen.getByRole("progressbar");
+      expect(progress).toHaveClass("risk-progress", `risk-progress-${level}`);
+      expect(container.querySelector(".result-view")).toHaveClass(
+        `result-view-${level}`,
+      );
+      unmount();
+    }
+  });
+
+  it("orders Verify safely immediately after Do this now and before Why this looks risky", () => {
+    render(<ResultView result={makeResult()} onReset={vi.fn()} />);
+
+    const doThisNow = screen.getByRole("heading", {
+      level: 3,
+      name: "Do this now",
+    });
+    const verifySafely = screen.getByRole("heading", {
+      level: 3,
+      name: "Verify safely",
+    });
+    const whyRisky = screen.getByRole("heading", {
+      level: 3,
+      name: "Why this looks risky",
+    });
+    const reportRecover = screen.getByRole("heading", {
+      level: 3,
+      name: "Report and recover",
+    });
+
+    expect(
+      doThisNow.compareDocumentPosition(verifySafely) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      verifySafely.compareDocumentPosition(whyRisky) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      whyRisky.compareDocumentPosition(reportRecover) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("scrolls result heading into view while respecting prefers-reduced-motion", () => {
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const originalMatchMedia = window.matchMedia;
+    const scrollMock = vi.fn();
+    Element.prototype.scrollIntoView = scrollMock;
+
+    try {
+      window.matchMedia = vi.fn().mockReturnValue({
+        matches: false,
+        media: "(prefers-reduced-motion: reduce)",
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      } as unknown as MediaQueryList);
+
+      const { unmount } = render(
+        <ResultView result={makeResult()} onReset={vi.fn()} />,
+      );
+      expect(scrollMock).toHaveBeenCalledWith({
+        behavior: "smooth",
+        block: "start",
+      });
+      unmount();
+
+      scrollMock.mockClear();
+      window.matchMedia = vi.fn().mockReturnValue({
+        matches: true,
+        media: "(prefers-reduced-motion: reduce)",
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      } as unknown as MediaQueryList);
+
+      render(<ResultView result={makeResult()} onReset={vi.fn()} />);
+      expect(scrollMock).toHaveBeenCalledWith({
+        behavior: "auto",
+        block: "start",
+      });
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+      window.matchMedia = originalMatchMedia;
+    }
+  });
 });

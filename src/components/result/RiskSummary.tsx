@@ -133,6 +133,7 @@ export function RiskSummary({ result }: RiskSummaryProps) {
           Risk score: <strong>{result.score}</strong> out of 100
         </p>
         <progress
+          className={`risk-progress risk-progress-${result.level}`}
           aria-label="Risk score"
           value={result.score}
           max={100}

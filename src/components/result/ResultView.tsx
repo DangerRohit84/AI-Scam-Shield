@@ -91,11 +91,29 @@ export function ResultView({ result, onReset }: ResultViewProps) {
   const signals = orderedSignals(result.signals);
 
   useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
+    const heading = headingRef.current;
+    if (!heading) {
+      return;
+    }
+
+    heading.focus({ preventScroll: true });
+    if (typeof heading.scrollIntoView === "function") {
+      const reducedMotion =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      heading.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  }, [result]);
 
   return (
-    <section className="result-view" aria-labelledby="result-heading">
+    <section
+      className={`result-view result-view-${result.level}`}
+      aria-labelledby="result-heading"
+    >
       <h2 id="result-heading" ref={headingRef} tabIndex={-1}>
         Your risk assessment
       </h2>
@@ -103,25 +121,31 @@ export function ResultView({ result, onReset }: ResultViewProps) {
       <RiskSummary result={result} />
       <UrlFetchNotice fetchMeta={result.meta.urlFetch} />
       <ActionList actions={result.actions} />
+      <VerificationList steps={result.verificationSteps} />
 
       <section className="result-section" aria-labelledby="signals-heading">
         <h3 id="signals-heading">Why this looks risky</h3>
         {signals.length === 0 ? (
           <p>No individual scam signals were found in this check.</p>
         ) : (
-          <ol className="signal-list">
-            {signals.map((signal) => (
-              <SignalCard
-                key={signal.id}
-                signal={signal}
-                tactics={result.tactics}
-              />
-            ))}
-          </ol>
+          <details className="signals-details" open>
+            <summary className="signals-toggle">
+              {signals.length} {signals.length === 1 ? "signal" : "signals"}{" "}
+              found in this check
+            </summary>
+            <ol className="signal-list">
+              {signals.map((signal) => (
+                <SignalCard
+                  key={signal.id}
+                  signal={signal}
+                  tactics={result.tactics}
+                />
+              ))}
+            </ol>
+          </details>
         )}
       </section>
 
-      <VerificationList steps={result.verificationSteps} />
       <ReportLinks links={result.reportLinks} />
       <AiWording result={result} />
 

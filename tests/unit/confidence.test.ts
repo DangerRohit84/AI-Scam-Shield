@@ -29,7 +29,7 @@ describe("confidence", () => {
       input({ distinctFamilies: 3, strongSignals: 2 }),
     );
     expect(threeFamilies.level).not.toBe("low");
-    expect(threeFamilies.rationale).toContain("famil");
+    expect(threeFamilies.rationale).toContain("warning categor");
     expect(threeFamilies.rationale).toContain("strong signal");
 
     const urlSuccess = computeConfidence(
