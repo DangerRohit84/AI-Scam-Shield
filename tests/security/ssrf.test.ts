@@ -395,3 +395,84 @@ describe("redirect safety", () => {
     expect(http.requests).toHaveLength(4);
   });
 });
+
+describe("URL guard edge cases", () => {
+  it("rejects malformed URLs, credentials, dotless hosts, and bad labels", () => {
+    expect(validateFetchUrl("http://")).toEqual({
+      ok: false,
+      error: "blocked_hostname",
+    });
+    expect(validateFetchUrl("not a url")).toEqual({
+      ok: false,
+      error: "blocked_hostname",
+    });
+    expect(validateFetchUrl("http://user:pass@example.com/")).toEqual({
+      ok: false,
+      error: "blocked_hostname",
+    });
+    expect(validateFetchUrl("http://intranet/")).toEqual({
+      ok: false,
+      error: "blocked_hostname",
+    });
+    expect(validateFetchUrl("http://exa_mple.com/")).toEqual({
+      ok: false,
+      error: "blocked_hostname",
+    });
+    expect(
+      validateFetchUrl(null as unknown as string),
+    ).toEqual({ ok: false, error: "blocked_hostname" });
+  });
+
+  it("derives default ports without an explicit port", () => {
+    const https = validateFetchUrl("https://www.wikipedia.org/");
+    const http = validateFetchUrl("http://www.wikipedia.org/");
+    expect(https.ok && https.value.port).toBe(443);
+    expect(http.ok && http.value.port).toBe(80);
+  });
+
+  it("blocks bracketed private IPv6 and strips address decorations", () => {
+    expect(validateFetchUrl("http://[::1]/")).toEqual({
+      ok: false,
+      error: "blocked_private_address",
+    });
+    expect(isBlockedIp("[::1]")).toBe(true);
+    expect(isBlockedIp(" ")).toBe(true);
+    expect(isBlockedIp(undefined as unknown as string)).toBe(true);
+  });
+
+  it("fails closed on malformed IPv4 and IPv6 forms", () => {
+    const malformed = [
+      "256.1.1.1",
+      "1.2.3",
+      "1.2.3.04",
+      "1.2.3.-1",
+      "::ffff:999.1.1.1",
+      "1:2:3:4:5:6:7:8::",
+      "1:2:3",
+      "::gggg",
+      "::1::2",
+      "::ffff:1.2.3",
+    ];
+
+    for (const ip of malformed) {
+      expect(isBlockedIp(ip), ip).toBe(true);
+    }
+  });
+
+  it("rejects malformed DNS answer records and family mismatches", async () => {
+    const cases: unknown[] = [
+      [null],
+      [{ address: 42, family: 4 }],
+      [{ address: "93.184.216.34", family: 6 }],
+    ];
+
+    for (const answers of cases) {
+      const dns: DnsPort = {
+        lookup: async () => answers as DnsAddress[],
+      };
+      await expect(
+        resolveAndPin("malformed.example.com", dns),
+      ).resolves.toEqual({ ok: false, error: "dns_failure" });
+    }
+  });
+});

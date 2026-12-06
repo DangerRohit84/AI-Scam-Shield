@@ -18,7 +18,9 @@
     "coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:a11y": "playwright test --grep @a11y",
-    "verify": "npm run check:static && npm run coverage && npm run build && npm run test:e2e && npm run test:a11y"
+    "security:scan": "node scripts/scan-dangerous-html.mjs && node scripts/scan-client-bundle.mjs && node scripts/check-budgets.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "verify": "npm run check:static && npm run coverage && npm run build && npm run security:scan && npm run test:e2e && npm run test:a11y"
   },
   "dependencies": {
     "next": "16.5.0",

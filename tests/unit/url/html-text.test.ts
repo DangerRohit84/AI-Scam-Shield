@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractPageContext,
   MAX_PAGE_TEXT_CHARS,
+  MAX_TITLE_CHARS,
 } from "../../../src/server/url/html-text";
 
 const phishingHtml = readFileSync(
@@ -88,5 +89,39 @@ describe("extractPageContext", () => {
     expect(context.warnings.some((warning) =>
       /JavaScript|partially readable/i.test(warning),
     )).toBe(true);
+  });
+
+  it("handles absent, empty, relative, non-http, and malformed form actions", () => {
+    const context = extractPageContext(
+      `<html><body>
+        <form></form>
+        <form action=""></form>
+        <form action="#section"></form>
+        <form action="relative/path"></form>
+        <form action="mailto:help@example.com"></form>
+        <form action="http://["></form>
+        <input>
+        <input type="PASSWORD">
+      </body></html>`,
+      "https://example.com/login",
+    );
+
+    expect(context.formActions).toEqual([
+      "https://example.com/relative/path",
+    ]);
+    expect(context.formCounts.password).toBe(1);
+    expect(context.formCounts.email).toBe(0);
+    expect(context.formCounts.hidden).toBe(0);
+  });
+
+  it("does not split a surrogate pair when truncating the title", () => {
+    const title = `${"A".repeat(MAX_TITLE_CHARS - 1)}\u{1f600}`;
+    const context = extractPageContext(
+      `<html><head><title>${title}</title></head><body>Readable text</body></html>`,
+      "https://example.com/",
+    );
+
+    expect(context.title?.length).toBeLessThanOrEqual(MAX_TITLE_CHARS);
+    expect(context.title?.isWellFormed()).toBe(true);
   });
 });

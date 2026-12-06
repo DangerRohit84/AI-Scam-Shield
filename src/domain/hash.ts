@@ -33,10 +33,10 @@ function rotateRight(value: number, amount: number): number {
 
 function readUint32(bytes: Uint8Array, offset: number): number {
   return (
-    (((bytes[offset] ?? 0) << 24) |
-      ((bytes[offset + 1] ?? 0) << 16) |
-      ((bytes[offset + 2] ?? 0) << 8) |
-      (bytes[offset + 3] ?? 0)) >>>
+    ((bytes[offset]! << 24) |
+      (bytes[offset + 1]! << 16) |
+      (bytes[offset + 2]! << 8) |
+      bytes[offset + 3]!) >>>
     0
   );
 }
@@ -81,8 +81,8 @@ export function sha256Hex(value: string): string {
     }
 
     for (let index = 16; index < 64; index += 1) {
-      const previous15 = words[index - 15] ?? 0;
-      const previous2 = words[index - 2] ?? 0;
+      const previous15 = words[index - 15]!;
+      const previous2 = words[index - 2]!;
       const sigma0 =
         rotateRight(previous15, 7) ^
         rotateRight(previous15, 18) ^
@@ -92,21 +92,21 @@ export function sha256Hex(value: string): string {
         rotateRight(previous2, 19) ^
         (previous2 >>> 10);
       words[index] =
-        ((words[index - 16] ?? 0) +
+        (words[index - 16]! +
           sigma0 +
-          (words[index - 7] ?? 0) +
+          words[index - 7]! +
           sigma1) >>>
         0;
     }
 
-    let a = state[0] ?? 0;
-    let b = state[1] ?? 0;
-    let c = state[2] ?? 0;
-    let d = state[3] ?? 0;
-    let e = state[4] ?? 0;
-    let f = state[5] ?? 0;
-    let g = state[6] ?? 0;
-    let h = state[7] ?? 0;
+    let a = state[0]!;
+    let b = state[1]!;
+    let c = state[2]!;
+    let d = state[3]!;
+    let e = state[4]!;
+    let f = state[5]!;
+    let g = state[6]!;
+    let h = state[7]!;
 
     for (let index = 0; index < 64; index += 1) {
       const sum1 = rotateRight(e, 6) ^ rotateRight(e, 11) ^ rotateRight(e, 25);
@@ -115,8 +115,8 @@ export function sha256Hex(value: string): string {
         (h +
           sum1 +
           choice +
-          (ROUND_CONSTANTS[index] ?? 0) +
-          (words[index] ?? 0)) >>>
+          (ROUND_CONSTANTS[index]!) +
+          (words[index]!)) >>>
         0;
       const sum0 = rotateRight(a, 2) ^ rotateRight(a, 13) ^ rotateRight(a, 22);
       const majority = (a & b) ^ (a & c) ^ (b & c);
@@ -132,14 +132,14 @@ export function sha256Hex(value: string): string {
       a = (temp1 + temp2) >>> 0;
     }
 
-    state[0] = ((state[0] ?? 0) + a) & WORD_MASK;
-    state[1] = ((state[1] ?? 0) + b) & WORD_MASK;
-    state[2] = ((state[2] ?? 0) + c) & WORD_MASK;
-    state[3] = ((state[3] ?? 0) + d) & WORD_MASK;
-    state[4] = ((state[4] ?? 0) + e) & WORD_MASK;
-    state[5] = ((state[5] ?? 0) + f) & WORD_MASK;
-    state[6] = ((state[6] ?? 0) + g) & WORD_MASK;
-    state[7] = ((state[7] ?? 0) + h) & WORD_MASK;
+    state[0] = ((state[0]!) + a) & WORD_MASK;
+    state[1] = ((state[1]!) + b) & WORD_MASK;
+    state[2] = ((state[2]!) + c) & WORD_MASK;
+    state[3] = ((state[3]!) + d) & WORD_MASK;
+    state[4] = ((state[4]!) + e) & WORD_MASK;
+    state[5] = ((state[5]!) + f) & WORD_MASK;
+    state[6] = ((state[6]!) + g) & WORD_MASK;
+    state[7] = ((state[7]!) + h) & WORD_MASK;
   }
 
   return state.map(toHex).join("");

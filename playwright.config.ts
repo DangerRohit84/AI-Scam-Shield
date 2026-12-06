@@ -26,5 +26,10 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    env: {
+      RATE_LIMIT_ANALYZE_MAX: "1000",
+      RATE_LIMIT_AI_MAX: "100",
+      SITE_URL: baseURL,
+    },
   },
 });

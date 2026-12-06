@@ -37,11 +37,11 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Security scans and performance budgets
-        run: |
-          node scripts/scan-dangerous-html.mjs
-          node scripts/scan-client-bundle.mjs
-          node scripts/check-budgets.mjs
+        run: npm run security:scan
 
       - name: Component accessibility tests
         run: npx vitest run tests/a11y/components.test.tsx

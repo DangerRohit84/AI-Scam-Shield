@@ -268,11 +268,10 @@ export class UrlPageCache {
       });
 
       while (this.entries.size > this.limit) {
-        const oldestKey = this.entries.keys().next().value;
-        if (oldestKey === undefined) {
+        for (const oldestKey of this.entries.keys()) {
+          this.entries.delete(oldestKey);
           break;
         }
-        this.entries.delete(oldestKey);
       }
     } catch {
       // Cache failure is non-fatal by design.

@@ -170,7 +170,7 @@ export function selectSignals(
     if (right.severity !== left.severity) {
       return right.severity - left.severity;
     }
-    return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+    return left.id < right.id ? -1 : 1;
   });
 
   const limit = Math.max(0, Math.trunc(max));

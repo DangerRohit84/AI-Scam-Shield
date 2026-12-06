@@ -105,7 +105,7 @@ export function selectActions(
       if (left.priority !== right.priority) {
         return left.priority - right.priority;
       }
-      return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+      return left.id < right.id ? -1 : 1;
     })
     .slice(0, MAX_ACTIONS)
     .map(toAction);

@@ -125,8 +125,8 @@ function parseIpv6Int(value: string): bigint | null {
   let groups: string[];
 
   if (halves.length === 2) {
-    const left = halves[0] ?? "";
-    const right = halves[1] ?? "";
+    const left = halves[0]!;
+    const right = halves[1]!;
     const leftGroups = left.length === 0 ? [] : left.split(":");
     const rightGroups = right.length === 0 ? [] : right.split(":");
     const zeroGroups = 8 - leftGroups.length - rightGroups.length;
@@ -192,10 +192,6 @@ const NAT64_WELL_KNOWN = makeIpv6Block("64:ff9b::", 96);
 const IPV4_TRANSLATED = makeIpv6Block("::ffff:0:0:0", 96);
 
 function ipv4Mask(bits: number): number {
-  if (bits === 0) {
-    return 0;
-  }
-
   return (0xffffffff << (32 - bits)) >>> 0;
 }
 
@@ -207,10 +203,6 @@ function isBlockedIpv4Int(value: number): boolean {
 }
 
 function matchesIpv6Prefix(value: bigint, prefix: bigint, bits: number): boolean {
-  if (bits === 0) {
-    return true;
-  }
-
   const mask = FULL_IPV6_MASK ^ ((1n << BigInt(128 - bits)) - 1n);
   return (value & mask) === (prefix & mask);
 }

@@ -10,7 +10,7 @@ import type {
 
 export const MAX_PAGE_TEXT_CHARS = 100_000;
 
-const MAX_TITLE_CHARS = 300;
+export const MAX_TITLE_CHARS = 300;
 const MAX_FORM_COUNT = 100;
 const MAX_FORM_ACTIONS = 20;
 

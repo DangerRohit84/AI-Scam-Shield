@@ -180,4 +180,84 @@ describe("UrlPageCache", () => {
     ).not.toThrow();
     expect(cached.title).toBe("Login");
   });
+
+  it("normalizes malformed keys and truncates surrogate-safe titles", () => {
+    const now = 0;
+    const cache = new UrlPageCache({
+      limit: 2,
+      ttlMs: 1_000,
+      now: () => now,
+      salt: "salt",
+    });
+
+    expect(() => cache.keyFor("http://[")).not.toThrow();
+    const context = makeContext({
+      title: `${"A".repeat(159)}\u{1f600}`,
+    });
+    const cached = toCachedPage(context, { status: "success" }, []);
+    expect(cached.title?.isWellFormed()).toBe(true);
+    expect(cached.title?.length).toBeLessThanOrEqual(160);
+  });
+
+  it("drops non-page, empty, and unsupported evidence while keeping safe excerpts", () => {
+    const context = makeContext({ title: null });
+    const signals: Signal[] = [
+      {
+        id: "page.brand_title_mismatch",
+        family: "impersonation",
+        severity: 4,
+        title: "Title",
+        explanation: "Explanation",
+        evidence: [
+          { kind: "text_span", source: "input", start: 0, end: 1, quote: "x" },
+          { kind: "text_span", source: "page", start: 0, end: 1, quote: " " },
+          { kind: "page_excerpt", field: "body", quote: "   " },
+          { kind: "url_part", field: "full", start: 0, end: 5, value: "https" },
+        ],
+        tacticIds: [],
+      },
+      {
+        id: "page.form_action_cross_domain",
+        family: "url_domain",
+        severity: 3,
+        title: "Form",
+        explanation: "Explanation",
+        evidence: [
+          { kind: "page_excerpt", field: "form", quote: "Form action targets a.example" },
+          { kind: "page_excerpt", field: "form", quote: "Form action targets b.example" },
+          { kind: "page_excerpt", field: "form", quote: "Form action targets c.example" },
+          { kind: "page_excerpt", field: "form", quote: "Form action targets d.example" },
+          { kind: "page_excerpt", field: "form", quote: "Form action targets e.example" },
+          { kind: "page_excerpt", field: "form", quote: "Form action targets f.example" },
+        ],
+        tacticIds: [],
+      },
+    ];
+
+    const cached = toCachedPage(context, { status: "success" }, signals);
+    expect(cached.title).toBeNull();
+    expect(cached.excerpts).toHaveLength(5);
+    expect(cached.pageSignals).toHaveLength(2);
+  });
+
+  it("swallows cache get and set failures", () => {
+    let fail = false;
+    const cache = new UrlPageCache({
+      limit: 1,
+      ttlMs: 1_000,
+      now: () => {
+        if (fail) {
+          throw new Error("clock failure");
+        }
+        return 0;
+      },
+      salt: "salt",
+    });
+    const key = cache.keyFor("https://example.com/");
+    cache.set(key, makeCachedPage("ok"));
+    fail = true;
+
+    expect(cache.get(key)).toBeUndefined();
+    expect(() => cache.set(key, makeCachedPage("again"))).not.toThrow();
+  });
 });

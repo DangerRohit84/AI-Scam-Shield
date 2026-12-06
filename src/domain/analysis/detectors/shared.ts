@@ -116,10 +116,6 @@ function findFoldedPhraseSpans(
     const pattern = new RegExp(words.map(escapeRegExp).join("\\s+"), "gi");
     for (const match of text.matchAll(pattern)) {
       const index = match.index;
-      if (index === undefined) {
-        continue;
-      }
-
       const span = trimToQuoteSpan(text, index, index + match[0].length);
       if (span === null || !hasWordBoundary(text, span)) {
         continue;

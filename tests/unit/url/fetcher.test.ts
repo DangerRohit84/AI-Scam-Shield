@@ -331,3 +331,160 @@ describe("fetchPublicPage failure paths", () => {
     },
   );
 });
+
+describe("fetchPublicPage metadata and timeout edges", () => {
+  it("matches headers case-insensitively and tolerates invalid byte counters", async () => {
+    const dns = makeRecordingDns([PUBLIC_ADDRESS]);
+    const http = makeRecordingHttp(async () => ({
+      ...makeResponse(
+        200,
+        {
+          "Content-Type": "TEXT/HTML; charset=utf-8",
+          "Content-Encoding": "Identity",
+          "Content-Length": "5",
+        },
+        "<p>x</p>",
+      ),
+      bytesRead: -1,
+    }));
+
+    const result = await fetchPublicPage("https://safe.example.com/", {
+      dns,
+      http,
+      now: () => 0,
+    });
+
+    expect(result.meta).toEqual({
+      status: "success",
+      httpStatus: 200,
+      bytesRead: 8,
+    });
+  });
+
+  it("classifies malformed transport errors without throwing", async () => {
+    const dns = makeRecordingDns([PUBLIC_ADDRESS]);
+    const cases: Array<{ error: unknown; reason: string }> = [
+      { error: "boom", reason: "unknown" },
+      { error: { code: 42 }, reason: "unknown" },
+      { error: { name: 42 }, reason: "unknown" },
+      { error: new DOMException("timed out", "TimeoutError"), reason: "timeout" },
+      { error: new DOMException("aborted", "AbortError"), reason: "timeout" },
+    ];
+
+    for (const { error, reason } of cases) {
+      const http = makeRecordingHttp(async () => {
+        throw error;
+      });
+      const result = await fetchPublicPage("https://safe.example.com/", {
+        dns,
+        http,
+        now: () => 0,
+      });
+      expect(result.meta).toEqual({ status: "failed", reason });
+    }
+  });
+
+  it("rejects invalid statuses and redirect locations", async () => {
+    const dns = makeRecordingDns([PUBLIC_ADDRESS]);
+    const invalidStatus = makeRecordingHttp(async () =>
+      makeResponse(99, { "content-type": "text/html" }),
+    );
+    await expect(
+      fetchPublicPage("https://safe.example.com/", {
+        dns,
+        http: invalidStatus,
+        now: () => 0,
+      }),
+    ).resolves.toEqual({
+      meta: { status: "failed", reason: "unknown" },
+      page: null,
+    });
+
+    const missingLocation = makeRecordingHttp(async () =>
+      makeResponse(302, {}),
+    );
+    await expect(
+      fetchPublicPage("https://safe.example.com/", {
+        dns,
+        http: missingLocation,
+        now: () => 0,
+      }),
+    ).resolves.toEqual({
+      meta: { status: "failed", reason: "http_error", httpStatus: 302 },
+      page: null,
+    });
+
+    const malformedLocation = makeRecordingHttp(async () =>
+      makeResponse(302, { location: "http://[" }),
+    );
+    await expect(
+      fetchPublicPage("https://safe.example.com/", {
+        dns,
+        http: malformedLocation,
+        now: () => 0,
+      }),
+    ).resolves.toEqual({
+      meta: { status: "failed", reason: "unknown", httpStatus: 302 },
+      page: null,
+    });
+  });
+
+  it("blocks a redirect to a private IP literal before dialing", async () => {
+    const dns = makeRecordingDns([PUBLIC_ADDRESS]);
+    const http = makeRecordingHttp(async () =>
+      makeResponse(302, { location: "http://127.0.0.1/" }),
+    );
+
+    const result = await fetchPublicPage("http://safe.example.com/", {
+      dns,
+      http,
+      now: () => 0,
+    });
+
+    expect(result.meta).toEqual({
+      status: "blocked",
+      reason: "blocked_private_address",
+    });
+    expect(http.requests).toHaveLength(1);
+  });
+
+  it("times out when DNS consumes the whole deadline", async () => {
+    let now = 0;
+    const dns: DnsPort = {
+      lookup: async () => {
+        now = 5_000;
+        return [PUBLIC_ADDRESS];
+      },
+    };
+    const http = makeRecordingHttp(async () =>
+      makeResponse(200, { "content-type": "text/html" }, "late"),
+    );
+
+    const result = await fetchPublicPage("https://slow.example.com/", {
+      dns,
+      http,
+      now: () => now,
+    });
+
+    expect(result.meta).toEqual({ status: "failed", reason: "timeout" });
+    expect(http.requests).toHaveLength(0);
+  });
+
+  it("times out at the redirect loop boundary", async () => {
+    let now = 0;
+    const dns = makeRecordingDns([PUBLIC_ADDRESS]);
+    const http = makeRecordingHttp(async () => {
+      now = 5_000;
+      return makeResponse(302, { location: "/next" });
+    });
+
+    const result = await fetchPublicPage("https://slow.example.com/", {
+      dns,
+      http,
+      now: () => now,
+    });
+
+    expect(result.meta).toEqual({ status: "failed", reason: "timeout" });
+    expect(http.requests).toHaveLength(1);
+  });
+});
