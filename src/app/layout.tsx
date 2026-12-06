@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { PrivacyBadge } from "@/components/ui/PrivacyBadge";
+import { SkipLink } from "@/components/ui/SkipLink";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,6 +15,14 @@ export const metadata: Metadata = {
     "Check a message, offer, email, or link for scam signals before you act.",
 };
 
+const NAV_ITEMS = [
+  { href: "/", label: "Home" },
+  { href: "/prevention", label: "Prevention" },
+  { href: "/library", label: "Library" },
+  { href: "/quiz", label: "Quiz" },
+  { href: "/about", label: "About" },
+] as const;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -19,14 +31,21 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <SkipLink />
         <header className="site-header">
-          <a className="skip-link" href="#main-content">
-            Skip to main content
-          </a>
-          <p className="site-name">AI Scam Shield</p>
-          <p className="privacy-badge">No account. No stored scans.</p>
+          <Link className="site-name" href="/">
+            AI Scam Shield
+          </Link>
+          <nav className="site-nav" aria-label="Primary">
+            {NAV_ITEMS.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <PrivacyBadge />
         </header>
-        {children}
+        <div className="site-content">{children}</div>
         <footer className="site-footer">
           <p>Educational tool, not legal or financial advice.</p>
         </footer>
