@@ -141,5 +141,22 @@
         "credential.otp_request"
       ]
     }
+  },
+  {
+    "id": "offer-09-ui-example-copy",
+    "category": "offer",
+    "kind": "offer",
+    "text": "Congratulations! You won a shopping voucher. Pay a small processing fee at https://prize-claim.example/winner",
+    "expected": {
+      "minScore": 60,
+      "maxScore": 100,
+      "requiredSignalIds": [
+        "offer.pay_to_claim",
+        "financial.upfront_fee",
+        "financial.prize_claim",
+        "url.reserved_tld",
+        "tactic.flattery"
+      ]
+    }
   }
 ]

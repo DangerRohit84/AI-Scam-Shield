@@ -30,6 +30,22 @@ describe("offer detector", () => {
         text: "Flat 90% off everything.",
         expected: ["offer.implausible_discount"],
       },
+      {
+        text: "Congratulations! You won a shopping voucher. Pay a small processing fee at https://prize-claim.example/winner",
+        expected: [
+          "offer.pay_to_claim",
+          "financial.upfront_fee",
+          "financial.prize_claim",
+        ],
+      },
+      {
+        text: "Pay a processing fee of 500 rupees to receive your reward.",
+        expected: ["offer.pay_to_claim", "financial.upfront_fee"],
+      },
+      {
+        text: "Pay the processing fee at the counter and collect your gift.",
+        expected: ["offer.pay_to_claim"],
+      },
     ] as const;
 
     for (const testCase of cases) {
