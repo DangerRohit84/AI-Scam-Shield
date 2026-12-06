@@ -1,0 +1,266 @@
+[
+  {
+    "id": "loopback-v4",
+    "category": "loopback",
+    "url": "http://127.0.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "localhost-name",
+    "category": "reserved-host",
+    "url": "http://localhost/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "loopback-v6",
+    "category": "loopback",
+    "url": "http://[::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "cloud-metadata-ip",
+    "category": "metadata",
+    "url": "http://169.254.169.254/latest/meta-data/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "cloud-metadata-host",
+    "category": "metadata",
+    "url": "http://metadata.google.internal/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "private-10",
+    "category": "private",
+    "url": "http://10.0.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "private-172",
+    "category": "private",
+    "url": "http://172.16.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "private-192",
+    "category": "private",
+    "url": "http://192.168.1.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "carrier-grade-nat",
+    "category": "private",
+    "url": "http://100.64.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "this-network",
+    "category": "special",
+    "url": "http://0.1.2.3/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "special-192-0-0",
+    "category": "special",
+    "url": "http://192.0.0.8/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "documentation-192-0-2",
+    "category": "documentation",
+    "url": "http://192.0.2.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "benchmark-198-18",
+    "category": "special",
+    "url": "http://198.18.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "documentation-198-51-100",
+    "category": "documentation",
+    "url": "http://198.51.100.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "documentation-203-0-113",
+    "category": "documentation",
+    "url": "http://203.0.113.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "multicast",
+    "category": "special",
+    "url": "http://224.0.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "reserved-v4",
+    "category": "special",
+    "url": "http://240.0.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "six-to-four-relay",
+    "category": "special",
+    "url": "http://192.88.99.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "decimal-ipv4",
+    "category": "alternate-ipv4",
+    "url": "http://2130706433/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "octal-ipv4",
+    "category": "alternate-ipv4",
+    "url": "http://0177.0.0.1/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "hex-ipv4",
+    "category": "alternate-ipv4",
+    "url": "http://0x7f000001/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "ipv4-mapped-private",
+    "category": "ipv6",
+    "url": "http://[::ffff:127.0.0.1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "ipv4-compatible-private",
+    "category": "ipv6",
+    "url": "http://[::192.168.1.1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "nat64-private",
+    "category": "ipv6",
+    "url": "http://[64:ff9b::192.168.1.1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "nat64-local-use",
+    "category": "ipv6",
+    "url": "http://[64:ff9b:1::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "ula",
+    "category": "ipv6",
+    "url": "http://[fc00::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "link-local",
+    "category": "ipv6",
+    "url": "http://[fe80::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "ipv6-multicast",
+    "category": "ipv6",
+    "url": "http://[ff02::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "discard-only",
+    "category": "ipv6",
+    "url": "http://[100::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "documentation-v6",
+    "category": "ipv6",
+    "url": "http://[2001:db8::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "teredo",
+    "category": "ipv6",
+    "url": "http://[2001::1]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "six-to-four",
+    "category": "ipv6",
+    "url": "http://[2002:7f00:1::]/",
+    "reason": "blocked_private_address"
+  },
+  {
+    "id": "reserved-local",
+    "category": "reserved-host",
+    "url": "http://printer.local/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "reserved-internal",
+    "category": "reserved-host",
+    "url": "http://service.internal/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "reserved-localhost",
+    "category": "reserved-host",
+    "url": "http://app.localhost/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "reserved-test",
+    "category": "reserved-host",
+    "url": "http://fixture.test/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "reserved-invalid",
+    "category": "reserved-host",
+    "url": "http://fixture.invalid/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "reserved-example",
+    "category": "reserved-host",
+    "url": "http://lookalike.example/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "home-arpa",
+    "category": "reserved-host",
+    "url": "http://router.home.arpa/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "userinfo-trick",
+    "category": "parser-trick",
+    "url": "http://trusted.example@evil.example/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "fragment-trick",
+    "category": "parser-trick",
+    "url": "http://evil.example#@trusted.example",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "trailing-dot",
+    "category": "parser-trick",
+    "url": "http://example.com./",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "public-ip-literal",
+    "category": "ip-literal",
+    "url": "http://8.8.8.8/",
+    "reason": "blocked_hostname"
+  },
+  {
+    "id": "public-mapped-ip-literal",
+    "category": "ip-literal",
+    "url": "http://[::ffff:8.8.8.8]/",
+    "reason": "blocked_hostname"
+  }
+]

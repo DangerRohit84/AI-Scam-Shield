@@ -1,0 +1,46 @@
+[
+  {
+    "id": "http-404",
+    "status": 404,
+    "headers": {
+      "content-type": "text/html; charset=utf-8"
+    },
+    "body": "<html><body>Not found</body></html>",
+    "reason": "http_error"
+  },
+  {
+    "id": "http-500",
+    "status": 500,
+    "headers": {
+      "content-type": "text/html"
+    },
+    "body": "<html><body>Server error</body></html>",
+    "reason": "http_error"
+  },
+  {
+    "id": "binary-content",
+    "status": 200,
+    "headers": {
+      "content-type": "application/pdf"
+    },
+    "body": "%PDF-1.7",
+    "reason": "unsupported_content_type"
+  },
+  {
+    "id": "missing-content-type",
+    "status": 200,
+    "headers": {},
+    "body": "<html><body>No type</body></html>",
+    "reason": "unsupported_content_type"
+  },
+  {
+    "id": "compressed-content",
+    "status": 200,
+    "headers": {
+      "content-type": "text/html",
+      "content-encoding": "gzip"
+    },
+    "body": "compressed-bytes",
+    "reason": "unsupported_encoding"
+  }
+]

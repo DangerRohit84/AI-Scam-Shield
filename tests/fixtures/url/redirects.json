@@ -1,0 +1,8 @@
+{
+  "maxRedirects": 3,
+  "start": "https://start.example.com/",
+  "privateTarget": "http://private.example.com/",
+  "downgradeTarget": "http://start.example.com/",
+  "nonHttpTarget": "ftp://files.example.com/",
+  "relativeChain": ["/one", "/two", "/three"]
+}
