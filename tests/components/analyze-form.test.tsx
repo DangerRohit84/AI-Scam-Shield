@@ -214,7 +214,7 @@ describe("accessible analyze form", () => {
       aiExplanation: true,
     });
 
-    await screen.findByRole("heading", { name: /analysis complete/i });
+    await screen.findByRole("heading", { name: /your risk assessment/i });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

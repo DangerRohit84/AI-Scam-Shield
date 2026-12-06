@@ -32,11 +32,14 @@ test("validates, fills an example, and renders a deterministic result", async ({
   await page.getByRole("button", { name: "Analyze", exact: true }).click();
 
   await expect(
-    page.getByRole("heading", { name: /analysis complete/i }),
+    page.getByRole("heading", { name: "Your risk assessment" }),
   ).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/risk level:/i)).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuetext",
+    /risk score/i,
+  );
   await expect(
-    page.locator(".analysis-ready").getByText(/educational tool/i),
+    page.locator(".result-view").getByText(/educational tool/i),
   ).toBeVisible();
 });
 
