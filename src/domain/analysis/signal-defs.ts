@@ -451,6 +451,46 @@ export const SIGNAL_DEFINITIONS: readonly SignalDefinition[] = [
       "The offer advertises an implausibly large discount. Confirm the seller and terms through official channels.",
     tacticIds: ["tactic.scarcity"],
   },
+  {
+    id: "page.brand_title_mismatch",
+    family: "impersonation",
+    severity: 4,
+    points: 12,
+    title: "Page title names a brand on a different domain",
+    explanation:
+      "The page title names a known brand, but the page is not hosted on that brand's official domain. This is a mismatch, not proof of fraud; verify the address independently.",
+    tacticIds: ["tactic.authority"],
+  },
+  {
+    id: "page.credential_form_mismatch",
+    family: "credential_request",
+    severity: 5,
+    points: 16,
+    title: "Password form on a mismatched brand page",
+    explanation:
+      "The page asks for a password while naming a brand it is not officially hosted for. Do not enter credentials; open the official app or website instead.",
+    tacticIds: ["tactic.authority"],
+  },
+  {
+    id: "page.form_action_cross_domain",
+    family: "url_domain",
+    severity: 3,
+    points: 10,
+    title: "Form sends data to another domain",
+    explanation:
+      "A form on the page submits to a different registrable domain. This can be legitimate for payment processors, but it is a weak warning sign; verify before entering details.",
+    tacticIds: [],
+  },
+  {
+    id: "page.excessive_hidden_fields",
+    family: "credential_request",
+    severity: 2,
+    points: 4,
+    title: "Unusual number of hidden form fields",
+    explanation:
+      "The page has many hidden form fields. Hidden fields can carry tracking or configuration, but an unusual count is only a weak warning sign.",
+    tacticIds: [],
+  },
 ];
 
 const SIGNAL_DEFINITION_BY_ID: ReadonlyMap<string, SignalDefinition> = new Map(

@@ -15,6 +15,12 @@ export type PageContext = {
   text: string;
   formCounts: PageFormCounts;
   warnings: string[];
+  /**
+   * Fully resolved HTTP(S) form action URLs. Optional because callers that
+   * only have bounded text/form facts can omit it; cross-domain action checks
+   * are skipped when absent.
+   */
+  formActions?: readonly string[];
 };
 
 export type DetectionSource = "input" | "page";

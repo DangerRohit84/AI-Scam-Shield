@@ -1,0 +1,10 @@
+<!doctype html>
+<title>Broken &lt;img src=x onerror=alert(1)&gt;</title>
+<body>
+  <p><b>malformed text without a closing element
+  <img src="x" onerror="alert(1)" />
+  <script>SCRIPT_MARKER</script>
+  <svg onload="alert(1)"><text>SVG_MARKER</text></svg>
+  <div>Literal markup stays text: &lt;img src=x onerror=alert(1)&gt;
+  <span>unclosed span
+</body>
